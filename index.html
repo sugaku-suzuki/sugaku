@@ -17157,6 +17157,7 @@ var Snd = {
     for (i = 0; i < notes.length; i++) seTone(notes[i], notes[i] * 0.97, 0.26, 'triangle', 0.18, i * 0.16);
   }
 };
+window.Snd = Snd;
 /* 最初のタップ／ドラッグで再生開始（自動再生制限対策）。
    端末によって効くジェスチャが違うため、複数のイベントで開始・再開を試みる */
 ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click'].forEach(function(ev){
