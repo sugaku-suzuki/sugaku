@@ -140,20 +140,6 @@
   }
   .tab[aria-selected="true"]{background:var(--navy);color:#fff}
   .tab:hover{border-color:var(--line)}
-  /* NEW badge on the ゼンケシ tab only: a small pill pinned to the tab's
-     top-right corner. Absolutely positioned so it never widens the tab or
-     shifts the tab bar's horizontal scroll; it stays inside the .tabs-in
-     vertical padding (8px) and within the inter-tab gap horizontally. */
-  .tab-new{
-    position:absolute;top:-5px;right:-2px;pointer-events:none;
-    background:var(--amber);color:#5f4700;border:1.5px solid #fff;
-    font-size:9px;font-weight:900;letter-spacing:.09em;line-height:1;
-    padding:3px 6px 3px 7px;border-radius:999px;
-    box-shadow:0 1px 4px rgba(13,45,90,.35);
-    animation:tabNewBob 2.4s ease-in-out infinite;
-  }
-  @keyframes tabNewBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.07)}}
-  @media (prefers-reduced-motion: reduce){.tab-new{animation:none}}
 
   main{padding:28px 0 64px}
   section.page{display:none}
@@ -871,6 +857,48 @@
     border-radius:999px;padding:8px 22px;font-weight:900;font-size:15px;min-height:44px;min-width:96px;
   }
   .nm-mode-seg button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  /* ===== HIT & BLOW computer battle mode ===== */
+  #nmBattleWrap [hidden]{display:none !important}
+  .nm-playmode-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .nm-playmode-row .nm-mode-seg button{min-width:0;padding:8px 18px}
+  .hb-diff-note{margin:0 2px 14px;font-size:13px;font-weight:700;color:var(--ink-2);text-align:center;min-height:1.5em}
+  .hb-diff-note b{color:var(--navy)}
+  .hb-turn{
+    border-radius:14px;padding:12px 16px;margin-bottom:12px;text-align:center;
+    font-size:16.5px;font-weight:900;color:#fff;background:var(--navy);
+    box-shadow:var(--shadow);min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .hb-turn.cpu{background:var(--amber);color:#4a3200}
+  .hb-turn.done{background:var(--surface-2);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+  .hb-think-dots{display:inline-flex;gap:3px;margin-left:2px}
+  .hb-think-dots i{width:7px;height:7px;border-radius:99px;background:currentColor;display:block;animation:hbDot 1s ease-in-out infinite}
+  .hb-think-dots i:nth-child(2){animation-delay:.18s}
+  .hb-think-dots i:nth-child(3){animation-delay:.36s}
+  @keyframes hbDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+  @media (prefers-reduced-motion: reduce){.hb-think-dots i{animation:none}}
+  .hb-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .hb-meta .kk-pill b{color:var(--navy)}
+  .hb-histories{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .hb-histories .panel h3{font-size:14.5px}
+  .hb-history{display:grid;gap:6px;max-height:min(288px,36vh);overflow-y:auto;overscroll-behavior:contain}
+  .hb-history .nm-row{padding:7px 10px;gap:7px;border-radius:10px}
+  .hb-history .nm-no{min-width:24px;font-size:11px}
+  .hb-history .nm-digits{font-size:17px;letter-spacing:.16em}
+  .hb-history .nm-hb{font-size:11px;padding:3px 8px}
+  .hb-history .nm-empty{padding:10px 4px;font-size:12px}
+  .hb-result{text-align:center;padding:22px 18px;margin-top:12px;border:2px solid var(--amber)}
+  .hb-result-title{margin:0 0 6px;font-size:26px;font-weight:900;color:var(--navy)}
+  .hb-result p{color:var(--ink-2);margin:0 0 14px;font-size:14.5px}
+  .hb-result .btn{margin:2px 4px}
+  @media (max-width:640px){
+    .hb-histories{gap:8px}
+    .hb-histories .panel{padding:10px !important}
+    .hb-history .nm-digits{font-size:14.5px;letter-spacing:.08em}
+    .hb-history .nm-row{padding:6px 7px;gap:5px}
+    .hb-history .nm-hb{font-size:10px;padding:2px 6px}
+    .hb-history .nm-no{display:none}
+    .hb-turn{font-size:15px;padding:10px 12px}
+  }
   /* ===== HIT & BLOW memo ===== */
   .nm-memo-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
   .nm-memo-head h3{margin:0}
@@ -3061,8 +3089,8 @@
     <button class="tab" role="tab" aria-selected="true" data-page="home">ホーム</button>
     <button class="tab" role="tab" aria-selected="false" data-page="puzzles">数学パズル</button>
     <button class="tab" role="tab" aria-selected="false" data-page="trophy">トロフィー</button>
-    <button class="tab" role="tab" aria-selected="false" data-page="zenkeshi">ゼンケシ<span class="tab-new" aria-hidden="true">NEW</span></button>
-    <button class="tab" role="tab" aria-selected="false" data-page="s37">スリーセブン<span class="tab-new" aria-hidden="true">NEW</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-page="zenkeshi">ゼンケシ</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="s37">スリーセブン</button>
     <button class="tab" role="tab" aria-selected="false" data-page="lab">三角比ラボ</button>
     <button class="tab" role="tab" aria-selected="false" data-page="quiz">演習問題</button>
     <button class="tab" role="tab" aria-selected="false" data-page="review">復習<span class="review-badge zero" id="reviewBadge">0</span></button>
@@ -3748,8 +3776,88 @@
     <div class="sec-head" style="margin-top:4px">
       <h2>HIT &amp; BLOW</h2><span class="sub" id="nmSub">3桁の数字当て ― HIT と BLOW で絞り込む</span><div class="rule"></div>
     </div>
-    <p style="color:var(--ink-2);font-size:14.5px;margin:0 0 18px">コンピュータが決めた、<b style="color:var(--ink)" id="nmIntroDigits">重複のない3桁の数字</b>（先頭は1〜9）を当てます。下の数字パッドで予想を入れて「予想する」を押してください。</p>
-    <div class="kk-layout">
+    <p id="nmIntroNormal" style="color:var(--ink-2);font-size:14.5px;margin:0 0 18px">コンピュータが決めた、<b style="color:var(--ink)" id="nmIntroDigits">重複のない3桁の数字</b>（先頭は1〜9）を当てます。下の数字パッドで予想を入れて「予想する」を押してください。</p>
+    <p id="nmIntroBattle" hidden style="color:var(--ink-2);font-size:14.5px;margin:0 0 18px">コンピュータと<b style="color:var(--ink)">数字当て対戦</b>です。お互いに秘密の数字を決めて、交互に予想し合います。先に相手の数字を全HITさせた方が勝ちです（あなたが先手なので、あなたが当てた回はコンピュータにも最後の1回があります）。</p>
+    <div class="nm-playmode-row">
+      <span class="nm-mode-label">あそび方</span>
+      <div class="nm-mode-seg" role="group" aria-label="あそび方の切り替え">
+        <button id="nmPlayNormal" aria-pressed="true">いつもの</button>
+        <button id="nmPlayBattle" aria-pressed="false">コンピュータ対戦</button>
+      </div>
+    </div>
+    <div id="nmBattleWrap" hidden>
+      <div class="panel" id="hbSetup" style="padding:20px 18px">
+        <h3 style="text-align:center;margin-bottom:6px">対戦の準備</h3>
+        <p class="hint" style="text-align:center;color:var(--ink-2);font-size:13.5px;margin:0 0 14px">コンピュータの強さと桁数を選んで、自分の秘密の数字を決めましょう。</p>
+        <div class="nm-mode-row" style="margin-bottom:6px">
+          <span class="nm-mode-label">強さ</span>
+          <div class="nm-mode-seg" role="group" aria-label="コンピュータの強さ">
+            <button data-hb-diff="normal" aria-pressed="true">普通</button>
+            <button data-hb-diff="strong" aria-pressed="false">強い</button>
+            <button data-hb-diff="oni" aria-pressed="false">鬼ムズ</button>
+          </div>
+        </div>
+        <p class="hb-diff-note" id="hbDiffNote"></p>
+        <div class="nm-mode-row" style="margin-bottom:4px">
+          <span class="nm-mode-label">桁数</span>
+          <div class="nm-mode-seg" role="group" aria-label="対戦の桁数">
+            <button id="hbDigits3" aria-pressed="true">3桁</button>
+            <button id="hbDigits4" aria-pressed="false">4桁</button>
+          </div>
+        </div>
+        <h3 style="text-align:center;margin:16px 0 10px">あなたの秘密の数字</h3>
+        <div class="nm-slots" id="hbSecretSlots" aria-label="あなたの秘密の数字の入力"></div>
+        <div class="kk-msg info" id="hbSetupMsg" aria-live="polite" style="margin-top:12px"></div>
+        <div class="nm-pad" id="hbSecretPad" style="margin-top:14px"></div>
+        <div class="nm-actions">
+          <button class="btn" id="hbSecretErase">消す</button>
+          <button class="btn" id="hbSecretRandom">ランダム</button>
+          <button class="btn primary nm-guess" id="hbStart">対戦スタート</button>
+        </div>
+        <p class="nm-memo-note">ルールはいつもと同じです：<b>数字の重複なし、先頭は1〜9</b>。コンピュータも同じルールで秘密の数字を決めます。あなたの数字は対戦中も画面に表示されるので、覚えていなくても大丈夫です。</p>
+      </div>
+      <div id="hbGame" hidden>
+        <div class="hb-turn" id="hbTurn" aria-live="polite">あなたのターンです</div>
+        <div class="panel" style="padding:14px 18px;margin-bottom:12px">
+          <div class="hb-meta">
+            <span class="kk-pill">ラウンド <b id="hbRound">1</b></span>
+            <span class="kk-pill">強さ <b id="hbDiffLabel">普通</b></span>
+            <span class="kk-pill">あなたの数字 <b id="hbMySecret">？？？</b></span>
+            <span class="kk-pill">相手の数字 <b id="hbCpuSecret">？？？</b></span>
+          </div>
+        </div>
+        <div class="hb-histories">
+          <div class="panel" style="padding:14px">
+            <h3 style="margin-bottom:10px">あなたの予想</h3>
+            <div class="hb-history" id="hbMyHistory"></div>
+          </div>
+          <div class="panel" style="padding:14px">
+            <h3 style="margin-bottom:10px">コンピュータの予想</h3>
+            <div class="hb-history" id="hbCpuHistory"></div>
+          </div>
+        </div>
+        <div class="panel" id="hbInputPanel" style="padding:18px;margin-top:12px">
+          <h3 style="text-align:center;margin-bottom:12px">相手の数字を予想</h3>
+          <div class="nm-slots" id="hbGuessSlots" aria-label="相手の数字の予想入力"></div>
+          <div class="kk-msg info" id="hbMsg" aria-live="polite" style="margin-top:12px"></div>
+          <div class="nm-pad" id="hbGuessPad" style="margin-top:14px"></div>
+          <div class="nm-actions">
+            <button class="btn" id="hbGuessErase">消す</button>
+            <button class="btn primary nm-guess" id="hbGuessBtn">予想する</button>
+          </div>
+        </div>
+        <div class="panel hb-result" id="hbResult" hidden>
+          <p class="hb-result-title" id="hbResultTitle"></p>
+          <p id="hbResultText"></p>
+          <button class="btn primary" id="hbRematch">もう一度対戦する</button>
+          <button class="btn ghost" id="hbToSetup2">設定にもどる</button>
+        </div>
+        <div style="margin-top:12px;text-align:center">
+          <button class="btn ghost" id="hbToSetup">対戦をやめて設定にもどる</button>
+        </div>
+      </div>
+    </div>
+    <div class="kk-layout" id="nmNormalLayout">
       <div>
         <div class="panel" style="padding:20px 18px">
           <div class="nm-mode-row">
@@ -4870,6 +4978,7 @@
           <li>同じ数字を<strong>一直線（縦・横・斜め）に3つ以上</strong>そろえると消える。</li>
           <li>消えた列は、上のオーブが落ちてきて詰まる。またそろえば<strong>連鎖</strong>！</li>
           <li><strong>10発ごと</strong>に天井から新しい段が1行押し出される。</li>
+          <li><strong>特殊オーブは段階解禁</strong>：手元・NEXTに出る特殊オーブは、<strong>1〜5手目は出ず</strong>（数字オーブのみ）、<strong>6手目から</strong>ワイルド・＋1・変化などが出るようになり、とくに強力な<strong>無敵ボール・雷・風は10手目から</strong>登場する。リセットすると手数は1に戻り、解禁も最初からになる。</li>
           <li><strong>フィーバータイム</strong>：各手の開始時に<strong>約8%の確率</strong>で抽選があり、当たると<strong>フィーバータイム</strong>に突入する（通常・初級共通）。フィーバーは<strong>3手</strong>続き、残り手数は画面のバーに表示される。フィーバー中は、手元・NEXTの数字が<strong>盤面で一番多い数字（＝一番そろえやすい数字）に強く偏り</strong>、特殊オーブ（ワイルド・変化・雷・風など）も出やすくなる。さらにフィーバー中だけ、<strong>ドーナツは輪の6マス以上そろえば成立</strong>するよう緩むので、ビッグバンの大チャンス！</li>
           <li>消去のあと、固まり（天井側）と<strong>くっついていないオーブ</strong>は、画面外へ落ちて消える。浮き島は残らない。</li>
           <li>一番下の段（デッドライン）にオーブが届くとゲームオーバー。全部消せばクリア！</li>
@@ -7258,6 +7367,399 @@
   });
 
   newGame();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  /* ================= HIT & BLOW computer battle =================
+     A separate versus mode on the same page. It never touches the
+     normal mode's state, its daily warmup, or the trophy / Teams
+     reporting: wins and losses here are shown on screen only. */
+  var wrap = document.getElementById("nmBattleWrap");
+  if(!wrap) return;
+  var normalLayout = document.getElementById("nmNormalLayout");
+  var introNormal = document.getElementById("nmIntroNormal");
+  var introBattle = document.getElementById("nmIntroBattle");
+  var playNormalBtn = document.getElementById("nmPlayNormal");
+  var playBattleBtn = document.getElementById("nmPlayBattle");
+  var setupEl = document.getElementById("hbSetup");
+  var gameEl = document.getElementById("hbGame");
+  var diffNoteEl = document.getElementById("hbDiffNote");
+  var setupMsgEl = document.getElementById("hbSetupMsg");
+  var secretSlotsEl = document.getElementById("hbSecretSlots");
+  var secretPadEl = document.getElementById("hbSecretPad");
+  var startBtn = document.getElementById("hbStart");
+  var turnEl = document.getElementById("hbTurn");
+  var roundEl = document.getElementById("hbRound");
+  var diffLabelEl = document.getElementById("hbDiffLabel");
+  var mySecretEl = document.getElementById("hbMySecret");
+  var cpuSecretEl = document.getElementById("hbCpuSecret");
+  var myHistEl = document.getElementById("hbMyHistory");
+  var cpuHistEl = document.getElementById("hbCpuHistory");
+  var inputPanel = document.getElementById("hbInputPanel");
+  var guessSlotsEl = document.getElementById("hbGuessSlots");
+  var guessPadEl = document.getElementById("hbGuessPad");
+  var guessBtn = document.getElementById("hbGuessBtn");
+  var msgEl = document.getElementById("hbMsg");
+  var resultEl = document.getElementById("hbResult");
+  var resultTitleEl = document.getElementById("hbResultTitle");
+  var resultTextEl = document.getElementById("hbResultText");
+
+  var DIFFS = {
+    normal: {label:"普通", note:"<b>普通</b>：手がかりから候補を絞りますが、ときどき（3回に1回くらい）候補と合わない雑な手も打ちます。"},
+    strong: {label:"強い", note:"<b>強い</b>：これまでの HIT・BLOW と矛盾しない候補の中から必ず選びます。"},
+    oni:    {label:"鬼ムズ", note:"<b>鬼ムズ</b>：候補が一番減る手を計算して打ちます。最短であなたの数字に迫ってきます。"}
+  };
+
+  var diff = "normal";
+  var digits = 3;
+  var secretInput = [];
+  var guessInput = [];
+  var mySecret = [], cpuSecret = [];
+  var myGuesses = [], cpuGuesses = [];
+  var allNums = [];
+  var candidates = [];
+  var inGame = false, over = false, busy = false, playerHitThisRound = false;
+
+  function judge(guess, answer){
+    var hit = 0, blow = 0;
+    for(var i=0; i<guess.length; i++){
+      if(guess[i]===answer[i]) hit++;
+      else if(answer.indexOf(guess[i])!==-1) blow++;
+    }
+    return {hit:hit, blow:blow};
+  }
+  function buildAll(n){
+    var out = [];
+    (function rec(cur, used){
+      if(cur.length===n){ out.push(cur.slice()); return; }
+      for(var d=0; d<=9; d++){
+        if(used[d]) continue;
+        if(cur.length===0 && d===0) continue;
+        used[d]=true; cur.push(d); rec(cur, used); cur.pop(); used[d]=false;
+      }
+    })([], {});
+    return out;
+  }
+  function randomNumber(){
+    var first = 1 + Math.floor(Math.random()*9);
+    var rest = [];
+    for(var d=0; d<=9; d++){ if(d!==first) rest.push(d); }
+    var a = [first];
+    for(var i=0; i<digits-1; i++){
+      a.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0]);
+    }
+    return a;
+  }
+  function sameNum(a,b){
+    if(a.length!==b.length) return false;
+    for(var i=0;i<a.length;i++) if(a[i]!==b[i]) return false;
+    return true;
+  }
+
+  /* ---------- play-mode switching ---------- */
+  function setPlayMode(battle){
+    playNormalBtn.setAttribute("aria-pressed", battle ? "false" : "true");
+    playBattleBtn.setAttribute("aria-pressed", battle ? "true" : "false");
+    wrap.hidden = !battle;
+    if(normalLayout) normalLayout.style.display = battle ? "none" : "";
+    if(introNormal) introNormal.hidden = battle;
+    if(introBattle) introBattle.hidden = !battle;
+  }
+  playNormalBtn.addEventListener("click", function(){ setPlayMode(false); });
+  playBattleBtn.addEventListener("click", function(){ setPlayMode(true); });
+
+  /* ---------- setup ---------- */
+  function setSetupMsg(text, kind){
+    if(!text){ setupMsgEl.className = "kk-msg"; setupMsgEl.textContent = ""; return; }
+    setupMsgEl.className = "kk-msg show " + (kind || "info");
+    setupMsgEl.textContent = text;
+  }
+  function setMsg(text, kind){
+    if(!text){ msgEl.className = "kk-msg"; msgEl.textContent = ""; return; }
+    msgEl.className = "kk-msg show " + (kind || "info");
+    msgEl.textContent = text;
+  }
+  wrap.querySelectorAll("[data-hb-diff]").forEach(function(b){
+    b.addEventListener("click", function(){
+      diff = b.getAttribute("data-hb-diff");
+      wrap.querySelectorAll("[data-hb-diff]").forEach(function(x){
+        x.setAttribute("aria-pressed", x===b ? "true" : "false");
+      });
+      diffNoteEl.innerHTML = DIFFS[diff].note;
+    });
+  });
+  diffNoteEl.innerHTML = DIFFS[diff].note;
+
+  function renderSlots(el, input, n, locked){
+    var html = "";
+    for(var i=0; i<n; i++) html += '<div class="nm-slot">？</div>';
+    el.innerHTML = html;
+    el.classList.toggle("nm-4", n===4);
+    var slotEls = el.querySelectorAll(".nm-slot");
+    slotEls.forEach(function(s, i){
+      s.className = "nm-slot";
+      if(i < input.length){ s.textContent = input[i]; s.classList.add("filled"); }
+      else { s.textContent = "？"; if(i===input.length && !locked) s.classList.add("next"); }
+    });
+  }
+  function renderPad(el, input, locked, onPush){
+    var html = "";
+    for(var d=0; d<=9; d++) html += '<button data-digit="'+d+'" aria-label="数字 '+d+'">'+d+'</button>';
+    el.innerHTML = html;
+    el.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){ onPush(parseInt(b.dataset.digit,10)); });
+    });
+    syncPad(el, input, locked);
+  }
+  function syncPad(el, input, locked){
+    el.querySelectorAll("button").forEach(function(b){
+      var d = parseInt(b.dataset.digit,10);
+      b.disabled = locked || input.indexOf(d)!==-1 || (d===0 && input.length===0) || input.length>=digits;
+    });
+  }
+  function renderSecret(){
+    renderSlots(secretSlotsEl, secretInput, digits, false);
+    syncPad(secretPadEl, secretInput, false);
+    startBtn.disabled = secretInput.length!==digits;
+  }
+  function setDigits(n){
+    if(digits===n) return;
+    digits = n;
+    document.getElementById("hbDigits3").setAttribute("aria-pressed", n===3 ? "true" : "false");
+    document.getElementById("hbDigits4").setAttribute("aria-pressed", n===4 ? "true" : "false");
+    secretInput = [];
+    setSetupMsg(n+"桁モードです。秘密の数字を入れ直してください。", "info");
+    renderSecret();
+  }
+  document.getElementById("hbDigits3").addEventListener("click", function(){ setDigits(3); });
+  document.getElementById("hbDigits4").addEventListener("click", function(){ setDigits(4); });
+  document.getElementById("hbSecretErase").addEventListener("click", function(){
+    secretInput.pop(); renderSecret();
+  });
+  document.getElementById("hbSecretRandom").addEventListener("click", function(){
+    secretInput = randomNumber(); renderSecret();
+    setSetupMsg("ランダムで決めました。この数字でよければ「対戦スタート」です。", "info");
+  });
+  renderPad(secretPadEl, secretInput, false, function(d){
+    if(secretInput.length>=digits || secretInput.indexOf(d)!==-1) return;
+    if(secretInput.length===0 && d===0) return;
+    secretInput.push(d); renderSecret();
+  });
+  renderSecret();
+  setSetupMsg("まず、コンピュータに当てさせる「あなたの秘密の数字」を決めてください（重複なし・先頭は1〜9）。", "info");
+
+  /* ---------- computer brain ---------- */
+  function consistentCandidates(){
+    var out = [];
+    for(var i=0; i<allNums.length; i++){
+      var c = allNums[i], ok = true;
+      for(var j=0; j<cpuGuesses.length; j++){
+        var r = judge(cpuGuesses[j].digits, c);
+        if(r.hit!==cpuGuesses[j].hit || r.blow!==cpuGuesses[j].blow){ ok=false; break; }
+      }
+      if(ok) out.push(c);
+    }
+    return out;
+  }
+  function oniPick(cands){
+    if(cands.length===1) return cands[0].slice();
+    var guesses = cands;
+    if(cands.length>600){
+      guesses = [];
+      var step = Math.ceil(cands.length/600);
+      for(var i=0; i<cands.length; i+=step) guesses.push(cands[i]);
+    }
+    var best = null, bestWorst = Infinity, bestSq = Infinity;
+    for(var gi=0; gi<guesses.length; gi++){
+      var g = guesses[gi], buckets = {}, worst = 0, aborted = false;
+      for(var ci=0; ci<cands.length; ci++){
+        var r = judge(g, cands[ci]);
+        var key = r.hit*10 + r.blow;
+        var cnt = (buckets[key]||0) + 1;
+        buckets[key] = cnt;
+        if(cnt > bestWorst){ aborted = true; break; }
+        if(cnt > worst) worst = cnt;
+      }
+      if(aborted) continue;
+      var sq = 0;
+      for(var k in buckets) sq += buckets[k]*buckets[k];
+      if(worst < bestWorst || (worst===bestWorst && sq < bestSq)){
+        bestWorst = worst; bestSq = sq; best = g;
+      }
+    }
+    return (best || cands[0]).slice();
+  }
+  function cpuPick(){
+    candidates = consistentCandidates();
+    var already = {};
+    cpuGuesses.forEach(function(g){ already[g.digits.join("")] = true; });
+    if(diff==="oni") return oniPick(candidates);
+    if(diff==="normal" && Math.random()<0.3){
+      /* Sloppy move: a valid number that ignores the clues so far. */
+      var pool = [];
+      for(var i=0; i<allNums.length; i++){
+        var c = allNums[i];
+        if(already[c.join("")]) continue;
+        var inCand = false;
+        for(var j=0; j<candidates.length; j++){ if(sameNum(candidates[j], c)){ inCand=true; break; } }
+        if(!inCand) pool.push(c);
+      }
+      if(pool.length) return pool[Math.floor(Math.random()*pool.length)].slice();
+    }
+    var fresh = [];
+    for(var k=0; k<candidates.length; k++){
+      if(!already[candidates[k].join("")]) fresh.push(candidates[k]);
+    }
+    var src = fresh.length ? fresh : candidates;
+    return src[Math.floor(Math.random()*src.length)].slice();
+  }
+
+  /* ---------- game flow ---------- */
+  function renderHistory(el, list, emptyText){
+    if(!list.length){
+      el.innerHTML = '<div class="nm-empty">'+emptyText+'</div>';
+      return;
+    }
+    var html = "";
+    for(var i=list.length-1; i>=0; i--){
+      var g = list[i];
+      html += '<div class="nm-row'+(g.hit===g.digits.length ? " win" : "")+'">' +
+        '<span class="nm-no">'+(i+1)+'回目</span>' +
+        '<span class="nm-digits">'+g.digits.join("")+'</span>' +
+        '<span class="nm-hb hit">'+g.hit+' HIT</span>' +
+        '<span class="nm-hb blow">'+g.blow+' BLOW</span>' +
+      '</div>';
+    }
+    el.innerHTML = html;
+    el.scrollTop = 0;
+  }
+  function renderGuessInput(){
+    renderSlots(guessSlotsEl, guessInput, digits, over || busy);
+    syncPad(guessPadEl, guessInput, over || busy);
+    guessBtn.disabled = over || busy || guessInput.length!==digits;
+  }
+  function setTurn(html, cls){
+    turnEl.className = "hb-turn" + (cls ? " "+cls : "");
+    turnEl.innerHTML = html;
+  }
+  function startGame(){
+    if(secretInput.length!==digits) return;
+    mySecret = secretInput.slice();
+    cpuSecret = randomNumber();
+    myGuesses = []; cpuGuesses = [];
+    guessInput = [];
+    allNums = buildAll(digits);
+    candidates = allNums.slice();
+    inGame = true; over = false; busy = false; playerHitThisRound = false;
+    setupEl.hidden = true;
+    gameEl.hidden = false;
+    resultEl.hidden = true;
+    inputPanel.hidden = false;
+    roundEl.textContent = "1";
+    diffLabelEl.textContent = DIFFS[diff].label;
+    mySecretEl.textContent = mySecret.join("");
+    cpuSecretEl.textContent = "？？？";
+    renderHistory(myHistEl, myGuesses, "まだ予想していません。");
+    renderHistory(cpuHistEl, cpuGuesses, "まだ予想していません。");
+    renderPad(guessPadEl, guessInput, false, function(d){
+      if(over || busy || guessInput.length>=digits || guessInput.indexOf(d)!==-1) return;
+      if(guessInput.length===0 && d===0) return;
+      guessInput.push(d); renderGuessInput();
+    });
+    renderGuessInput();
+    setTurn("あなたのターンです ― 相手の数字を予想しよう", "");
+    setMsg("あなたが先手です。相手の"+digits+"桁の数字を予想してください。", "info");
+    gameEl.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  startBtn.addEventListener("click", startGame);
+  document.getElementById("hbGuessErase").addEventListener("click", function(){
+    if(over || busy) return;
+    guessInput.pop(); renderGuessInput();
+  });
+
+  function finish(kind){
+    over = true; busy = false;
+    cpuSecretEl.textContent = cpuSecret.join("");
+    inputPanel.hidden = true;
+    resultEl.hidden = false;
+    var rounds = myGuesses.length;
+    if(kind==="win"){
+      setTurn("対戦終了", "done");
+      resultTitleEl.textContent = "🏆 あなたの勝ち！";
+      resultTextEl.textContent = rounds+"回で相手の数字 "+cpuSecret.join("")+" を当てました。コンピュータ（"+DIFFS[diff].label+"）はあと一歩届きませんでした。";
+    } else if(kind==="lose"){
+      setTurn("対戦終了", "done");
+      resultTitleEl.textContent = "コンピュータの勝ち…";
+      resultTextEl.textContent = "コンピュータが "+cpuGuesses.length+"回であなたの数字 "+mySecret.join("")+" を当てました。相手の数字は "+cpuSecret.join("")+" でした。";
+    } else {
+      setTurn("対戦終了", "done");
+      resultTitleEl.textContent = "🤝 引き分け";
+      resultTextEl.textContent = "両方とも "+rounds+"回目で当てました。同点なので引き分けです。相手の数字は "+cpuSecret.join("")+" でした。";
+    }
+    resultEl.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+
+  function cpuTurn(){
+    busy = true;
+    renderGuessInput();
+    setTurn("コンピュータが考え中<span class=\"hb-think-dots\" aria-hidden=\"true\"><i></i><i></i><i></i></span>", "cpu");
+    setMsg("コンピュータの番です…", "info");
+    setTimeout(function(){
+      if(!inGame || over) { busy = false; return; }
+      var guess = cpuPick();
+      var res = judge(guess, mySecret);
+      cpuGuesses.push({digits:guess, hit:res.hit, blow:res.blow});
+      renderHistory(cpuHistEl, cpuGuesses, "まだ予想していません。");
+      busy = false;
+      var cpuHit = (res.hit===digits);
+      if(playerHitThisRound && cpuHit){ finish("draw"); return; }
+      if(playerHitThisRound){ finish("win"); return; }
+      if(cpuHit){ finish("lose"); return; }
+      roundEl.textContent = String(myGuesses.length+1);
+      setTurn("あなたのターンです ― 相手の数字を予想しよう", "");
+      if(res.hit===0 && res.blow===0){
+        setMsg("コンピュータの予想 "+guess.join("")+" → 0 HIT・0 BLOW。あなたの番です。", "info");
+      } else {
+        setMsg("コンピュータの予想 "+guess.join("")+" → "+res.hit+" HIT・"+res.blow+" BLOW。あなたの番です。", "info");
+      }
+      renderGuessInput();
+    }, diff==="oni" ? 1100 : 800);
+  }
+
+  function doGuess(){
+    if(!inGame || over || busy || guessInput.length!==digits) return;
+    var guess = guessInput.slice();
+    var res = judge(guess, cpuSecret);
+    myGuesses.push({digits:guess, hit:res.hit, blow:res.blow});
+    guessInput = [];
+    renderHistory(myHistEl, myGuesses, "まだ予想していません。");
+    playerHitThisRound = (res.hit===digits);
+    if(playerHitThisRound){
+      setMsg(guess.join("")+" → "+digits+" HIT！ 当てました！ コンピュータの最後の1回を見届けましょう。", "ok");
+    } else if(res.hit===0 && res.blow===0){
+      setMsg(guess.join("")+" → 0 HIT・0 BLOW。この"+digits+"つの数字はどれも入っていません。", "info");
+    } else {
+      setMsg(guess.join("")+" → "+res.hit+" HIT・"+res.blow+" BLOW。", "info");
+    }
+    renderGuessInput();
+    cpuTurn();
+  }
+  guessBtn.addEventListener("click", doGuess);
+
+  function backToSetup(){
+    inGame = false; over = false; busy = false;
+    gameEl.hidden = true;
+    setupEl.hidden = false;
+    secretInput = [];
+    renderSecret();
+    setSetupMsg("もう一度、あなたの秘密の数字を決めてください。", "info");
+    setupEl.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  document.getElementById("hbToSetup").addEventListener("click", backToSetup);
+  document.getElementById("hbToSetup2").addEventListener("click", backToSetup);
+  document.getElementById("hbRematch").addEventListener("click", backToSetup);
 })();
 </script>
 <script>
@@ -14814,29 +15316,53 @@ function makeChangeOrb(){
   return o;
 }
 
-function randomOrb(){
+/* ============ 特殊オーブの段階解禁（リセット粘り対策） ============
+   判定は「そのオーブを使う手番（handNo）」で行う。NEXTは次手番の手元に
+   なるので、NEXTを引くときは次手番の手数を渡すこと。
+   ・1〜5手目：数字オーブのみ。特殊オーブは一切出ない（フィーバー中も同じ）
+   ・6〜9手目：通常の特殊オーブ（ワイルド・＋1・変化）のみ。
+     強力枠（無敵・雷・風）は出ない
+   ・10手目以降：全解禁（従来どおり）
+   実装は、従来のしきい値で「当たった特殊枠」を先に決めてから解禁判定する。
+   解禁前の枠に当たった抽選はそのまま数字オーブに落ちるので、解禁済みの
+   枠の個別確率（＝解禁後の出現率）は従来と一切変わらない */
+var S37_STRONG_KINDS = { muteki: 1, thunder: 1, wind: 1 };
+function s37SpecialUnlocked(kind, handNo){
+  if (S37_STRONG_KINDS[kind]) return handNo >= 10;
+  return handNo >= 6;
+}
+function randomOrb(handNo){
   var beginner = (mode === 'beginner');
   var fever = inFever();
+  if (handNo == null) handNo = shots + 1;
   var r = Math.random();
+  var special = null;
   if (fever){
     /* フィーバー中は特殊オーブの出現率アップ：
-       無敵7%・雷8%・風8%・変化8%・＋1 8%（通常のみ）・ワイルド 通常11%／初級16% */
-    if (r < 0.07) return mkOrb('muteki');
-    if (r < 0.15) return mkOrb('thunder');
-    if (r < 0.23) return mkOrb('wind');
-    if (r < 0.31) return makeChangeOrb();
-    if (!beginner && r < 0.39) return mkOrb('plus');
-    if (r < (beginner ? 0.47 : 0.50)) return mkOrb('wild');
+       無敵7%・雷8%・風8%・変化8%・＋1 8%（通常のみ）・ワイルド 通常11%／初級16%。
+       ただし段階解禁の範囲内でのみ効く（解禁前の手番では当たっても数字になる） */
+    if (r < 0.07) special = 'muteki';
+    else if (r < 0.15) special = 'thunder';
+    else if (r < 0.23) special = 'wind';
+    else if (r < 0.31) special = 'change';
+    else if (!beginner && r < 0.39) special = 'plus';
+    else if (r < (beginner ? 0.47 : 0.50)) special = 'wild';
   } else {
     /* 無敵ボールは4%（1%から戻した）。しきい値を全体にずらして、
        他の特殊オーブの個別確率（各5%、ワイルド6%）は変えていない */
-    if (r < 0.04) return mkOrb('muteki');
-    if (r < 0.09) return mkOrb('thunder');
-    if (r < 0.14) return mkOrb('wind');
-    if (r < 0.19) return makeChangeOrb();
+    if (r < 0.04) special = 'muteki';
+    else if (r < 0.09) special = 'thunder';
+    else if (r < 0.14) special = 'wind';
+    else if (r < 0.19) special = 'change';
     /* 初級では＋1オーブを出さない（数字が3種から増えてしまうため） */
-    if (!beginner && r < 0.24) return mkOrb('plus');
-    if (r < (beginner ? 0.25 : 0.30)) return mkOrb('wild');
+    else if (!beginner && r < 0.24) special = 'plus';
+    else if (r < (beginner ? 0.25 : 0.30)) special = 'wild';
+  }
+  if (special){
+    if (s37SpecialUnlocked(special, handNo)){
+      return special === 'change' ? makeChangeOrb() : mkOrb(special);
+    }
+    /* 解禁前の手番では数字オーブに落ちる（下の数字抽選へ進む） */
   }
   /* 数字オーブは「盤面に多く残っている数字ほど出やすい」よう偏らせる。
      残数が多い数字はそろえやすく、消えたあとの落下でも次のラインが
@@ -15193,7 +15719,9 @@ function grantSpecialOrb(kind){
   /* 次の手元（NEXT表示のオーブ）を特殊オーブに差し替える。ターン終了時に
      NEXTがそのまま手元になるので、プレイヤーが次に持つオーブが特殊になる。
      NEXTがすでにご褒美で確定していたら、キューに積んで順番に渡す */
-  if (next && !next.fromReward){
+  /* 段階解禁より前（このNEXTを使う手番＝shots+2 でまだ解禁されていない
+     枠）は即差し替えせずキューに回し、解禁された手番のNEXTで渡す */
+  if (next && !next.fromReward && s37SpecialUnlocked(kind, shots + 2)){
     next = (kind === 'change') ? makeChangeOrb() : mkOrb(kind);
     next.fromReward = true;
   } else {
@@ -15559,14 +16087,16 @@ async function finishTurn(g){
      新規突入したら、手元もフィーバー仕様（最頻数字に偏る）で引き直す。
      NEXTはこの直後に引くので、自動的にフィーバー仕様になる */
   var feverHit = feverStep();
-  if (feverHit) current = randomOrb();
-  /* 岩のご褒美がキューに積まれていたら、NEXTは特殊オーブで確定させる */
-  if (rockSpecialQueue.length){
+  if (feverHit) current = randomOrb(shots + 1);
+  /* 岩のご褒美がキューに積まれていたら、NEXTは特殊オーブで確定させる。
+     ただし段階解禁より前（そのNEXTを使う手番＝shots+2 でまだ解禁されて
+     いない枠）はキューに残したまま通常抽選にし、解禁された手番で渡す */
+  if (rockSpecialQueue.length && s37SpecialUnlocked(rockSpecialQueue[0], shots + 2)){
     var qk = rockSpecialQueue.shift();
     next = (qk === 'change') ? makeChangeOrb() : mkOrb(qk);
     next.fromReward = true;
   } else {
-    next = randomOrb();
+    next = randomOrb(shots + 2);
   }
   busy = false;
   refreshUI();
@@ -15639,14 +16169,16 @@ function resetGame(){
   stopSummonSheets();
   coQueue = []; coRunning = false; calloutEl.innerHTML = '';
   var nums = completableNumbers();
-  current = nums.length ? mkOrb('num', nums[Math.floor(Math.random() * nums.length)]) : randomOrb();
-  next = randomOrb();
+  /* リセット時は手数が1に戻り、段階解禁も最初から（手元＝1手目、NEXT＝2手目） */
+  current = nums.length ? mkOrb('num', nums[Math.floor(Math.random() * nums.length)]) : randomOrb(1);
+  next = randomOrb(2);
   /* 初手も「手の開始」としてフィーバー抽選をする。当たったら手元・NEXTを
-     フィーバー仕様で引き直し、演出は待機バナーを出したあとに重ねる */
+     フィーバー仕様で引き直し、演出は待機バナーを出したあとに重ねる。
+     引き直しも1手目・2手目の判定なので、フィーバーでも特殊は出ない */
   var feverHit0 = feverStep();
   if (feverHit0){
-    current = randomOrb();
-    next = randomOrb();
+    current = randomOrb(1);
+    next = randomOrb(2);
   }
   overlayEl.classList.add('hidden');
   refreshUI();
@@ -16455,6 +16987,9 @@ requestAnimationFrame(loop);
    スマホのWebViewでは生成直後のAudioContextがサスペンド状態のまま固まることがあるため、
    生成直後にも resume() を呼び、以降のタップのたびにも再開を試みる。 */
 var AC = null, masterGain = null, bgmMaster = null, seMaster = null, bgmTimer = null, noiseBuf = null;
+/* masterGain／bgmMaster／seMaster／noiseBuf が「どのコンテキストに紐づくか」の記録。
+   復旧でコンテキストを作り直した時に、古いグラフを掴んでいないか判定するために使う */
+var graphCtx = null;
 var soundOn = true;
 /* BGMの通常音量と、召喚演出中のダッキング音量（かなり小さく落とす） */
 var BGM_BASE_VOL = 0.55, BGM_DUCK_VOL = 0.07;
@@ -16589,12 +17124,13 @@ function teardownAudio(){
   if (bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
   if (duckTimer){ clearTimeout(duckTimer); duckTimer = null; }
   if (AC){ try { var cp = AC.close(); if (cp && cp.catch) cp.catch(function(){}); } catch (e) {} }
-  AC = null; masterGain = null; bgmMaster = null; seMaster = null; noiseBuf = null;
+  AC = null; masterGain = null; bgmMaster = null; seMaster = null; noiseBuf = null; graphCtx = null;
 }
 function createAudio(){
   var Ctor = window.AudioContext || window.webkitAudioContext;
   if (!Ctor) return;
   try { AC = new Ctor(); } catch (e) { AC = null; return; }
+  graphCtx = AC;
   masterGain = AC.createGain();
   masterGain.gain.value = soundOn ? 1 : 0;
   masterGain.connect(AC.destination);
@@ -16624,11 +17160,21 @@ function createAudio(){
    ページを閉じて戻ってきた時に起きやすく（suspended / interrupted のまま固着、
    あるいはシステムに closed にされる）、その場合は破棄して作り直す */
 var rebuildCheckTimer = null;
+var stuckCheckFails = 0;
 function scheduleStuckCheck(){
   if (rebuildCheckTimer) return;
   rebuildCheckTimer = setTimeout(function(){
     rebuildCheckTimer = null;
-    if (!AC || AC.state === 'running' || document.hidden) return;
+    if (!AC || document.hidden){ stuckCheckFails = 0; return; }
+    if (AC.state === 'running'){ stuckCheckFails = 0; return; }
+    /* 1回目は様子見にする。iOSでは割り込み（interrupted）からの resume が
+       遅れて完了することがあり、450msで即座に閉じて作り直すと、その
+       コンテキストに予約済みのワンショット（召喚の前兆や見せ場の一撃）まで
+       巻き込んで消してしまう。resume をもう一度試し、次の確認でも
+       戻っていなければ、そのとき初めて破棄して作り直す */
+    stuckCheckFails++;
+    if (stuckCheckFails < 2){ acResume(); scheduleStuckCheck(); return; }
+    stuckCheckFails = 0;
     teardownAudio();
     createAudio();
   }, 450);
@@ -16642,6 +17188,10 @@ function recoverAudio(){
   if (!bgmTimer) startBgmTimer();
   acResume();
   scheduleStuckCheck();
+  /* BGMのスケジューラだけでなく、効果音側のグラフもここで掴み直す。
+     効果音はワンショットで鳴らすため、復旧の対象がBGMだけだと
+     「BGMは戻るのに効果音だけ出ない」状態が残ってしまう */
+  seCtx();
 }
 function ensureBgm(){
   if (AC && AC.state === 'closed') teardownAudio();
@@ -16654,14 +17204,50 @@ function ensureBgm(){
   createAudio();
 }
 
+/* 効果音専用の取得口。BGMと効果音でコンテキスト取得の経路を一本化するための要。
+   BGMは40ms間隔のスケジューラが「現在の」コンテキストへ鳴らし続けるので復帰後に
+   自然と戻るが、効果音はワンショット：鳴らす瞬間に古い（閉じた／作り直し前の）
+   コンテキストやマスターゲインを掴んでいると、そのまま永遠に鳴らなくなる。
+   そこで効果音は鳴らすたびにここを通し、BGM側の復旧（ensureBgm／recoverAudio）と
+   同じ手順――閉じていたら破棄、グラフの紐づきがずれていたら破棄、
+   止まっていたら再開＋固着チェック――で「現在の」グラフを取り直す */
+function seCtx(){
+  if (AC && AC.state === 'closed') teardownAudio();
+  if (AC && graphCtx !== AC) teardownAudio();
+  /* グラフが無い（召喚演出の待ち時間の間に破棄された等）場合は、その場で
+     作り直す。ここで null を返してしまうと、数秒待った見せ場の一撃音
+     （青龍の咆哮・雷神の落雷・7の爆発）が丸ごと無音で終わってしまう。
+     作り直したコンテキストがサスペンド状態でも、予約した音は
+     再開した時点で鳴るので、捨てるより確実に届く */
+  if (!AC || !seMaster) createAudio();
+  if (!AC || !seMaster) return null;
+  if (AC.state !== 'running'){ acResume(); scheduleStuckCheck(); }
+  return AC;
+}
+
 /* ================= 効果音 ================= */
 var lastBounceAt = 0;
+/* 遅延つきの音を「鳴らす時刻になってから呼び直す」ための小さな受け口。
+   召喚の前兆（雷神3.5秒・青龍3.7秒）は、以前は呼び出し時点で数秒先まで
+   全ノートを今のコンテキストへ予約していた。その間にコンテキストが
+   作り直されると（閉じられると予約は丸ごと破棄される）、前兆も見せ場も
+   無音になっていた。そこで遅延の大きい音は setTimeout で時刻まで待ち、
+   その時点であらためてヘルパーを呼ぶ。各ヘルパーは seCtx() で現在の
+   コンテキストを取り直すので、途中で作り直されても音が届く。
+   遅延が小さい音（アタック等）は従来どおり即時に予約し、fn へ元の
+   遅延を渡すのでタイミングは変わらない。fn へ渡る d は、遅延実行時は 0、
+   即時実行時は元の遅延そのもの */
+function seDefer(delay, fn){
+  if (!(delay > 0.12)){ fn(delay || 0); return; }
+  setTimeout(function(){ if (s37IsActive()) fn(0); }, delay * 1000);
+}
 function seEnv(g, t, vol, dur){
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vol, t + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 }
 function seTone(freqA, freqB, dur, type, vol, delay){
+  var AC = seCtx();
   if (!AC || !seMaster) return;
   var t = AC.currentTime + (delay || 0);
   var o = AC.createOscillator(), g = AC.createGain();
@@ -16673,6 +17259,7 @@ function seTone(freqA, freqB, dur, type, vol, delay){
   o.start(t); o.stop(t + dur + 0.05);
 }
 function seNoise(dur, vol, fType, fA, fB, delay){
+  var AC = seCtx();
   if (!AC || !seMaster || !noiseBuf) return;
   var t = AC.currentTime + (delay || 0);
   var src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
@@ -16687,6 +17274,7 @@ function seNoise(dur, vol, fType, fA, fB, delay){
 /* 突風専用：帯域ノイズの中心周波数が「低い→高い→低い」とうねり、音量も
    盛り上がってから引いていく。風が吹き抜ける感じを出すためのヘルパー */
 function seGust(dur, vol, fA, fPeak, fB, delay){
+  var AC = seCtx();
   if (!AC || !seMaster || !noiseBuf) return;
   var t = AC.currentTime + (delay || 0);
   var src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
@@ -16703,6 +17291,7 @@ function seGust(dur, vol, fA, fPeak, fB, delay){
 }
 /* 咆哮専用：ノコギリ波に速い振幅のうねり（グロウル）をかけ、低く吠える声を作る */
 function seGrowl(dur, vol, fA, fB, delay){
+  var AC = seCtx();
   if (!AC || !seMaster) return;
   var t = AC.currentTime + (delay || 0);
   var o = AC.createOscillator(); o.type = 'sawtooth';
@@ -16726,6 +17315,7 @@ function seGrowl(dur, vol, fA, fB, delay){
    汎用のきらめき用ヘルパー（特殊消しの前兆には使わない：前兆はキャラごとに
    専用の音で作る） */
 function seBell(midi, vol, dur, delay){
+  var AC = seCtx();
   if (!AC || !seMaster) return;
   var t = AC.currentTime + (delay || 0);
   var f0 = mtof(midi);
@@ -16765,6 +17355,7 @@ function seSparkles(count, span, delay, vol){
    非整数倍音を薄く重ね、ゆっくり立ち上がって長く余韻が残る。
    高いベルのキラキラとは正反対の、荘厳で神秘的な響きにする */
 function seDeepBell(midi, vol, dur, delay){
+  var AC = seCtx();
   if (!AC || !seMaster) return;
   var t = AC.currentTime + (delay || 0);
   var f0 = mtof(midi);
@@ -16785,6 +17376,7 @@ function seDeepBell(midi, vol, dur, delay){
 /* 太鼓専用（雷神の前兆）：皮を打つ「ドンッ」。正弦波のピッチが一気に落ちる
    芯に、低いノイズの皮鳴りを重ねる。big=true で大太鼓の重い一打になる */
 function seTaiko(vol, delay, big){
+  var AC = seCtx();
   if (!AC || !seMaster) return;
   var t = AC.currentTime + (delay || 0);
   var o = AC.createOscillator(), g = AC.createGain();
@@ -16814,6 +17406,7 @@ function seTaiko(vol, delay, big){
    上昇の頂点がちょうど dur の終わりに来る。3回目の笛を風神の一撃の
    瞬間に合わせるための指定で、頂点で突風の音へ受け渡す */
 function seWindFlute(fA, fB, dur, vol, delay, finale){
+  var AC = seCtx();
   if (!AC || !seMaster) return;
   var t = AC.currentTime + (delay || 0);
   var tail = finale ? 0.15 : 0.05;
@@ -16951,26 +17544,29 @@ var Snd = {
     ensureBgm();
     T = T || 3.7;
     /* 嵐と水の下地：低いノイズのうねりが波のように寄せては膨らみ、
-       全体として近づいてくる圧を強めていく */
+       全体として近づいてくる圧を強めていく。遅延の大きい音は seDefer で
+       鳴らす時刻に呼び直す（予約の縛りで消えないようにするため） */
     seGust(T * 0.62, 0.13, 180, 420, 240, 0);
-    seGust(T * 0.55, 0.15, 220, 560, 300, T * 0.38);
-    seGust(T * 0.4, 0.17, 300, 760, 380, T * 0.58);
-    seNoise(T * 0.9, 0.055, 'lowpass', 300, 620, 0.05);
+    seDefer(T * 0.38, function(d){ seGust(T * 0.55, 0.15, 220, 560, 300, d); });
+    seDefer(T * 0.58, function(d){ seGust(T * 0.4, 0.17, 300, 760, 380, d); });
+    seDefer(0.05, function(d){ seNoise(T * 0.9, 0.055, 'lowpass', 300, 620, d); });
     /* 重みのある上昇：地の底の低い持続音がゆっくり持ち上がり、
        グロウルの唸りが少しずつ声になっていく */
-    seTone(41, 82, T * 0.95, 'sine', 0.13, 0.03);
-    seTone(55, 110, T * 0.8, 'triangle', 0.05, T * 0.15);
-    seGrowl(Math.min(1.5, T * 0.4), 0.055, 58, 92, T * 0.22);
+    seDefer(0.03, function(d){ seTone(41, 82, T * 0.95, 'sine', 0.13, d); });
+    seDefer(T * 0.15, function(d){ seTone(55, 110, T * 0.8, 'triangle', 0.05, d); });
+    seDefer(T * 0.22, function(d){ seGrowl(Math.min(1.5, T * 0.4), 0.055, 58, 92, d); });
     /* 帯電の気配：後半ほど頻繁に・鋭くバチバチと弾け、
        最後は細いチャージ音が吠える直前まで駆け上がる */
     var ct = [0.3, 0.47, 0.6, 0.7, 0.78, 0.85, 0.91, 0.96], ci;
     for (ci = 0; ci < ct.length; ci++)
-      seNoise(0.04 + 0.012 * ci, 0.028 + 0.011 * ci, 'highpass', 3600 + 350 * ci, 5000 + 350 * ci, T * ct[ci]);
+      (function(dly, dur, vol, fA, fB){
+        seDefer(dly, function(d){ seNoise(dur, vol, 'highpass', fA, fB, d); });
+      })(T * ct[ci], 0.04 + 0.012 * ci, 0.028 + 0.011 * ci, 3600 + 350 * ci, 5000 + 350 * ci);
     var chgT = Math.min(0.8, T * 0.22);
-    seTone(220, 1760, chgT, 'sawtooth', 0.016, T - chgT - 0.05);
-    seNoise(chgT, 0.03, 'highpass', 2400, 6800, T - chgT - 0.05);
+    seDefer(T - chgT - 0.05, function(d){ seTone(220, 1760, chgT, 'sawtooth', 0.016, d); });
+    seDefer(T - chgT - 0.05, function(d){ seNoise(chgT, 0.03, 'highpass', 2400, 6800, d); });
     /* 迫るフィナーレ：グロウルが駆け上がって吠える瞬間へ受け渡す */
-    seGrowl(Math.min(1.15, T * 0.32), 0.15, 76, 210, T - Math.min(1.15, T * 0.32));
+    seDefer(T - Math.min(1.15, T * 0.32), function(d){ seGrowl(Math.min(1.15, T * 0.32), 0.15, 76, 210, d); });
   },
   thunderIntro: function(T){
     /* 雷神の前兆：太鼓の神様らしく、和太鼓の連打がだんだん加速して
@@ -16978,27 +17574,32 @@ var Snd = {
        遠雷のゴロゴロ。ベルやキラキラは使わない。T は見せ場までの秒数 */
     ensureBgm();
     T = T || 3.5;
-    /* 遠雷のゴロゴロ（地鳴りの下地） */
-    seNoise(Math.min(2.4, T * 0.65), 0.05, 'lowpass', 240, 90, 0.05);
-    seTone(58, 40, Math.min(1.8, T * 0.5), 'sine', 0.05, 0.05);
+    /* 遠雷のゴロゴロ（地鳴りの下地）。遅延の大きい音は seDefer で
+       鳴らす時刻に呼び直す（dragonIntro と同じ理由） */
+    seDefer(0.05, function(d){ seNoise(Math.min(2.4, T * 0.65), 0.05, 'lowpass', 240, 90, d); });
+    seDefer(0.05, function(d){ seTone(58, 40, Math.min(1.8, T * 0.5), 'sine', 0.05, d); });
     /* 太鼓の連打：打つ間隔が約0.40秒→約0.07秒へ加速し、音量も育っていく。
        小太鼓と大太鼓をまぜて打ち、落雷の直前に大太鼓の一打を置く */
     var span = T * 0.84, tt = 0.06, iv = 0.40, hits = 0;
     while (tt < span){
       var frac = tt / span;
-      seTaiko(0.13 + 0.20 * frac, tt, hits % 3 === 2);
+      (function(dly, vol, big){
+        seDefer(dly, function(d){ seTaiko(vol, d, big); });
+      })(tt, 0.13 + 0.20 * frac, hits % 3 === 2);
       tt += iv;
       iv = Math.max(0.07, iv * 0.82);
       hits++;
     }
-    seTaiko(0.36, Math.max(0, T - 0.16), true);
+    seDefer(Math.max(0, T - 0.16), function(d){ seTaiko(0.36, d, true); });
     /* 帯電のバチバチ：後半ほど頻繁に・大きくパチパチする */
     var ct = [0.35, 0.5, 0.63, 0.74, 0.83, 0.9, 0.95], ci;
     for (ci = 0; ci < ct.length; ci++)
-      seNoise(0.05 + 0.015 * ci, 0.03 + 0.012 * ci, 'highpass', 3200 + 400 * ci, 4600 + 400 * ci, T * ct[ci]);
+      (function(dly, dur, vol, fA, fB){
+        seDefer(dly, function(d){ seNoise(dur, vol, 'highpass', fA, fB, d); });
+      })(T * ct[ci], 0.05 + 0.015 * ci, 0.03 + 0.012 * ci, 3200 + 400 * ci, 4600 + 400 * ci);
     /* チャージの唸り：落雷直前にだけ細く立ち上がる */
     var chgT = Math.min(0.7, T * 0.2);
-    seTone(196, 1568, chgT, 'sawtooth', 0.018, T - chgT);
+    seDefer(T - chgT, function(d){ seTone(196, 1568, chgT, 'sawtooth', 0.018, d); });
   },
   thunder: function(){
     /* 落雷：最初の鋭い「バリッ」という破裂、その直後に地鳴りのような雷鳴が長く尾を引く。
@@ -17017,9 +17618,10 @@ var Snd = {
        T は見せ場までの秒数 */
     ensureBgm();
     T = T || 1.7;
-    /* 渦巻く風の下地：うなりが盛り上がっては引き、次はもっと大きく膨らむ */
+    /* 渦巻く風の下地：うなりが盛り上がっては引き、次はもっと大きく膨らむ。
+       遅延の大きい音は seDefer で鳴らす時刻に呼び直す（dragonIntro と同じ理由） */
     seGust(T * 0.5, 0.08, 260, 620, 300, 0);
-    seGust(T * 0.5, 0.12, 320, 860, 380, T * 0.42);
+    seDefer(T * 0.42, function(d){ seGust(T * 0.5, 0.12, 320, 860, 380, d); });
     /* 風の笛：3回の上昇をアニメーションの流れに合わせて置く。
        1回目＝登場直後の短い上昇、2回目＝中盤の長い上昇、3回目＝フィナーレ。
        3回目は finale 指定で最後まで音量・音程が上がり続け、上昇の頂点が
@@ -17029,15 +17631,15 @@ var Snd = {
        「吹き終わって笑っている絵」に重なってしまい、大きくズレて聞こえていた。
        いまは T=1.7秒（FUJIN_CLIMAX_MS）で、頂点・突風音・行消去がすべて
        突風最大のコマに重なる */
-    seWindFlute(620, 990, Math.min(0.65, T * 0.19), 0.075, 0.06);
-    seWindFlute(740, 1320, Math.min(0.95, T * 0.28), 0.085, T * 0.34);
+    seDefer(0.06, function(d){ seWindFlute(620, 990, Math.min(0.65, T * 0.19), 0.075, d); });
+    seDefer(T * 0.34, function(d){ seWindFlute(740, 1320, Math.min(0.95, T * 0.28), 0.085, d); });
     var lastF = Math.min(1.15, T * 0.34);
-    seWindFlute(880, 1760, lastF, 0.105, T - lastF, true);
+    seDefer(T - lastF, function(d){ seWindFlute(880, 1760, lastF, 0.105, d, true); });
     /* 突風直前：渦が最大まで膨らむ。盛り上がりの山が一撃の瞬間に重なるよう、
        終わりを少しだけ一撃の先へずらして置く（以前は一撃ちょうどで
        消え入ってしまい、山が手前に来ていた） */
     var chgW = Math.min(1.05, T * 0.3);
-    seGust(chgW, 0.17, 480, 1650, 620, T - chgW * 0.72);
+    seDefer(T - chgW * 0.72, function(d){ seGust(chgW, 0.17, 480, 1650, 620, d); });
   },
   wind: function(){
     /* 突風：風がうなりながら吹き抜ける。盛り上がって一気になぎ払い、すっと引く。
@@ -17124,11 +17726,13 @@ var Snd = {
     T = T || 0.5;
     /* 宇宙的な低い膨らみ：深い低音がうねりながら育つ */
     seTone(34, 96, T, 'sine', 0.17);
-    seTone(51, 128, T, 'triangle', 0.06, T * 0.15);
+    seDefer(T * 0.15, function(d){ seTone(51, 128, T, 'triangle', 0.06, d); });
     /* 心拍パルス：ドクン、ドクン…と間隔が縮みながら強くなる */
     var bp = [0, 0.40, 0.66, 0.84], bi;
     for (bi = 0; bi < bp.length; bi++)
-      seTone(76, 38, 0.10, 'sine', 0.22 + 0.05 * bi, T * bp[bi]);
+      (function(dly, vol){
+        seDefer(dly, function(d){ seTone(76, 38, 0.10, 'sine', vol, d); });
+      })(T * bp[bi], 0.22 + 0.05 * bi);
     /* チャージ：ノイズと細い上昇音が満ちていく */
     seNoise(T, 0.06, 'bandpass', 320, 2600);
     seTone(130, 880, T, 'sawtooth', 0.016);
@@ -17157,6 +17761,9 @@ var Snd = {
     for (i = 0; i < notes.length; i++) seTone(notes[i], notes[i] * 0.97, 0.26, 'triangle', 0.18, i * 0.16);
   }
 };
+/* ゲーム側の呼び出しはすべて `if (window.Snd)` ガード越しに行われるため、
+   デモ版と同じく Snd を window へ公開する。これが無いと IIFE の外から見えず、
+   召喚音を含む全効果音の呼び出しがガードで不発になる */
 window.Snd = Snd;
 /* 最初のタップ／ドラッグで再生開始（自動再生制限対策）。
    端末によって効くジェスチャが違うため、複数のイベントで開始・再開を試みる */
