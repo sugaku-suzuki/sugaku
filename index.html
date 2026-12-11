@@ -7374,8 +7374,12 @@
   "use strict";
   /* ================= HIT & BLOW computer battle =================
      A separate versus mode on the same page. It never touches the
-     normal mode's state, its daily warmup, or the trophy / Teams
-     reporting: wins and losses here are shown on screen only. */
+     normal mode's state or its daily warmup. Results here are shown
+     on screen only, with one exception: beating the computer on
+     鬼ムズ (oni) is reported through SugakuReport as
+     「HIT & BLOW 鬼ムズ対戦 クリア」 (sendDaily dedupes it to once
+     per day). Normal / strong wins, draws and losses are never
+     reported. On builds without SugakuReport the call is skipped. */
   var wrap = document.getElementById("nmBattleWrap");
   if(!wrap) return;
   var normalLayout = document.getElementById("nmNormalLayout");
@@ -7686,6 +7690,12 @@
     resultEl.hidden = false;
     var rounds = myGuesses.length;
     if(kind==="win"){
+      /* 鬼ムズ victory only: report the clear (once per day via
+         sendDaily's dedupe). Other difficulties, draws and losses
+         never reach this branch's report. */
+      if(diff==="oni" && window.SugakuReport && window.SugakuReport.sendDaily){
+        window.SugakuReport.sendDaily("HIT & BLOW 鬼ムズ対戦 クリア");
+      }
       setTurn("対戦終了", "done");
       resultTitleEl.textContent = "🏆 あなたの勝ち！";
       resultTextEl.textContent = rounds+"回で相手の数字 "+cpuSecret.join("")+" を当てました。コンピュータ（"+DIFFS[diff].label+"）はあと一歩届きませんでした。";
