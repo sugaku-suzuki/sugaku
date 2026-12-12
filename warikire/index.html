@@ -105,7 +105,7 @@
         font-size: clamp(34px, 9vw, 64px); letter-spacing: .06em; color: #fff;
         text-shadow: 0 0 18px rgba(80,200,255,.9), 0 0 46px rgba(140,80,255,.7), 0 4px 0 rgba(0,0,0,.35);
       }
-      #banner .b-sub { margin-top: 6px; font-weight: 900; font-size: clamp(14px, 3.6vw, 20px); color: #ffd166; text-shadow: 0 0 14px rgba(255,180,60,.8); }
+      #banner .b-sub { margin-top: 6px; padding: 0 16px; line-height: 1.5; font-weight: 900; font-size: clamp(14px, 3.6vw, 20px); color: #ffd166; text-shadow: 0 0 14px rgba(255,180,60,.8); }
       /* final-boss warning variant: the banner turns alarm-red so the
          last boss's arrival reads as a warning, not a normal wave title */
       #banner.warn .b-main { color: #ff5470; text-shadow: 0 0 18px rgba(255,60,90,.95), 0 0 46px rgba(255,60,60,.75), 0 4px 0 rgba(0,0,0,.35); }
@@ -532,8 +532,8 @@
                 <li><span class="ic pink">✕</span><span>割り切れない砲台は<b>弾かれて無効</b>。少しの間、どの砲台も撃てなくなる。</span></li>
                 <li><span class="ic gold">−1</span><span>素数の敵（13など）は割れない。<b>「−1」</b>で12にしてから割るのがコツ。ただし「−1」は<b>使える回数</b>が決まっていて（最初は3回、ボタンに表示）、<b>割り算が成功するたびに1回分もどる</b>。使いどころを考えよう。</span></li>
                 <li><span class="ic purple">素数</span><span>WAVE2からは<b>紫色に光る「素数」の敵</b>が登場！ 割り算が一切きかないので、見つけたらまず<b>「−1」</b>で崩してから割ろう。</span></li>
-                <li><span class="ic orange">分裂</span><span>WAVE2からは<b>オレンジ色の「分裂」の敵</b>が登場！ 割った答えの数字の敵<b>2体に分裂</b>する。大きい数で割るほど楽になる。</span></li>
-                <li><span class="ic sky">盾</span><span><b>水色のシールド</b>をまとった敵は、最初の1発を弾く。1発当ててシールドを割ってからが本番だ。</span></li>
+                <li><span class="ic orange">分裂</span><span>WAVE2からは<b>オレンジ色で「分裂 割ると2体！」と表示された敵</b>が登場！ 割り算が成功すると、割った答えの数字の敵が<b>2体に増える</b>。例：36を÷2すると18が2体。大きい数で割るほど楽になる。</span></li>
+                <li><span class="ic sky">ブロック</span><span>WAVE2からは<b>水色の泡で「ブロック 1発防ぐ！」と表示された敵</b>が登場！ 最初の1発は<b>ブロックされて効かない</b>（ペナルティなし）。まず1発当ててブロックを壊してから、数字を割っていこう。</span></li>
                 <li><span class="ic green">＋</span><span>WAVE2から<b>緑に光る「回復」の漢字の敵</b>が登場！ 砲台で割って1にして撃破すると、<b>拠点HPが +2 回復</b>する。拠点に到達されると回復はもらえないので、手前で仕留めよう。</span></li>
                 <li><span class="ic">拠点</span><span>敵が手前に迫りきると、<b>画面に激突してヒビが入る！</b> 拠点HPが減って、HPが0になったらゲームオーバー。全4ウェーブを守りきればクリア！</span></li>
               </ul>
@@ -2919,7 +2919,7 @@ function startCrash(e) {
   /* snapshot everything the crash animation needs: the enemy itself is
      removed from the field on this same frame */
   crashes.push({
-    x: e.x, y: e.y, r: e.r, hue: e.hue, boss: e.boss, healer: e.healer,
+    x: e.x, y: e.y, r: e.r, hue: e.hue, boss: e.boss, healer: e.healer, value: e.value,
     finalBoss: !!e.finalBoss,
     rot: e.rot, life: 0, max: 0.34
   });
@@ -3030,7 +3030,7 @@ function resolveHit(p) {
   if (e.guard > 0) {
     e.guard--; e.shield = 1; e.flash = 0.5;
     burst(e.x, e.y, 199, 10, 180, false);
-    addText(e.x, e.y - e.r - 30, "シールドで防いだ！", "#aee6ff", 16);
+    addText(e.x, e.y - e.r - 34, "ブロック！ 1発防いだ", "#aee6ff", 19);
     sfxDeflect();
     return;
   }
@@ -3074,7 +3074,7 @@ function resolveHit(p) {
          can never flood the lanes. */
       e.value = quot; e.orig = quot; e.splitter = false;
       spawnSplitChild(e, quot);
-      addText(e.x, e.y - e.r - 54, "分裂！", "#ffc46b", 17);
+      addText(e.x, e.y - e.r - 58, "分裂！ 2体になった", "#ffc46b", 19);
     } else {
       e.value = quot;
     }
@@ -3381,7 +3381,7 @@ function startWave(w) {
     else if (mulHard) showBanner("WAVE " + w, w === 1 ? "むずかしい：速いぞ！ 大きい九九で たたかおう！" : "むずかしい：敵が さらに速くなった！");
     else showBanner("WAVE " + w, w === 1 ? "かけ算で もくひょうに ぴったり合わせよう！" : "");
   }
-  else if (w === 2) showBanner("WAVE 2", "中ボス「720」は 最後に登場する！");
+  else if (w === 2) showBanner("WAVE 2", "新登場：「分裂 割ると2体！」「ブロック 1発防ぐ！」 中ボス「720」は最後！");
   else if (w === TOTAL_WAVES) showBanner("FINAL WAVE", "最終ボス「1440」を 阻止せよ！");
   else showBanner("WAVE " + w, w === 1 ? "敵の数字を 1 に削りきれ！" : "");
   updateHud();
@@ -4128,19 +4128,30 @@ document.addEventListener("pointerdown", function () {
    near-ties go to the front-most enemy (closest to the base). */
 var TAP_PAD = 16;
 function badgeCY(e) {
-  /* the boss's badge rides above her wing tips, not the orb anchor,
-     and follows her hover bob so it stays glued over her head while
-     the whole body floats and sways beneath it */
+  /* The number badge floats ABOVE the enemy (2026-12-12 revision):
+     the satellite-like orb body itself is left untouched, and the
+     big badge over its head carries the number. The final boss's
+     badge rides above her wing tips and follows her hover bob. */
+  var bh = badgeFont(e) + 14;
   if (e.finalBoss) {
-    var by = e.y + angelTop(e) - (14 * e.scale + 6);
+    var by = e.y + angelTop(e) - bh / 2 - 6;
     if (bossArtReady()) by += angelPose(e).bob;
     return by;
   }
-  return e.y - e.r - (14 * e.scale + 6);
+  if (e.healer) {
+    var kh = e.r * 3.7 * (KF_H / KF_W);
+    return e.y + Math.sin(G.time * 2.2 + e.wob) * e.r * 0.07 - kh / 2 - bh / 2 - 4;
+  }
+  return e.y - e.r - bh / 2 - 5;
 }
 function badgeFont(e) {
-  var base = e.boss ? 38 : clamp(e.baseR * 0.95, 22, 32);
-  return base * (0.45 + 0.55 * (e.frac || 0));
+  /* Bigger than the old badge at every depth, with a readable
+     floor so the number can be read the moment a far enemy
+     appears (phone width). */
+  if (e.finalBoss) return clamp(36 + 14 * (e.frac || 0), 36, 50);
+  if (e.boss) return clamp(30 + 16 * (e.frac || 0), 30, 46);
+  var base = clamp(e.baseR * 1.18, 27, 39);
+  return Math.max(17, base * (0.62 + 0.38 * (e.frac || 0)));
 }
 function pickEnemy(px, py) {
   var best = null, bestScore = 1e9;
@@ -4148,7 +4159,7 @@ function pickEnemy(px, py) {
     var e = enemies[i];
     if (e.dead || e.descending) continue;   /* cannot lock on to the boss while it descends */
     var fs = badgeFont(e), digits = String(e.value).length;
-    var bw = digits * fs * 0.64 + 22 + TAP_PAD * 2, bh = fs + 14 + TAP_PAD * 2;
+    var bw = digits * fs * 0.64 + 24 + TAP_PAD * 2, bh = fs + 14 + TAP_PAD * 2;
     /* the final boss's badge and body ride her whole-body pose
        (bob + sideways drift), so the tap areas ride along too */
     var poseP = (e.finalBoss && bossArtReady()) ? angelPose(e) : null;
@@ -4890,6 +4901,27 @@ function drawBaseFront() {
     ctx.globalAlpha = 1;
   }
 }
+/* Big kind label under special enemies (2026-12-12): students could
+   not tell what the small 「分裂」 text meant and shielded enemies had
+   no label at all. A dark pill with a coloured border, the kind name
+   in large type and what it does, readable at a glance. */
+function drawKindLabel(e, text, border, fill) {
+  var fs = Math.max(13, Math.min(19, 11 + 8 * (e.frac || 0)));
+  ctx.save();
+  ctx.font = "900 " + fs + "px 'Noto Sans JP', sans-serif";
+  var tw = ctx.measureText(text).width;
+  var bw = tw + 22, bh = fs + 13;
+  var cx = Math.max(bw / 2 + 4, Math.min(W - bw / 2 - 4, e.x));
+  var cy = e.y + e.r + bh / 2 + 8;
+  ctx.fillStyle = "rgba(5,8,22,0.88)";
+  rr(cx - bw / 2, cy - bh / 2, bw, bh, bh / 2); ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = 2.2;
+  rr(cx - bw / 2, cy - bh / 2, bw, bh, bh / 2); ctx.stroke();
+  ctx.fillStyle = fill;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, cx, cy + 1);
+  ctx.restore();
+}
 function drawEnemy(e) {
   var popScale = 1 + e.pop * 0.22;
   ctx.save();
@@ -5078,11 +5110,14 @@ function drawEnemy(e) {
       ctx.lineTo(rcx + Math.cos(ba) * (lr + 7), Math.sin(ba) * (lr + 7) + rcy);
       ctx.stroke();
     }
-    /* LOCK marker above the badge */
+    /* LOCK marker above the number badge */
     ctx.font = "900 " + Math.max(10, 11 * e.scale) + "px Orbitron, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var lockY = (badgeCY(e) - e.y) - badgeFont(e) * 0.5 - 14;
+    ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(4,6,18,0.8)";
+    ctx.strokeText("LOCK", rcx, lockY);
     ctx.fillStyle = "#aef4ff";
-    ctx.fillText("LOCK", 0, (badgeCY(e) - e.y) - badgeFont(e) * 0.5 - 12);
+    ctx.fillText("LOCK", rcx, lockY);
   }
   ctx.restore();
 
@@ -5090,13 +5125,9 @@ function drawEnemy(e) {
   var label = String(e.value);
   var fs = badgeFont(e);
   ctx.save();
-  /* while the final boss sinks in from above the sky, her head (and
-     the badge riding over it) starts off the top of the screen — at
-     2.5x size for most of the descent. The badge therefore waits at
-     a fixed on-screen line just under the HUD and glides down to
-     her head as she arrives, so 1440 stays readable the whole way.
-     She cannot be locked on while descending, so nothing else reads
-     badgeCY until she lands. */
+  /* while the final boss sinks in from above the sky, her head
+     (and the badge over it) starts off-screen; a floor under the
+     HUD keeps 1440 readable during the first moments. */
   var badgeDrawY = badgeCY(e);
   if (e.descending) badgeDrawY = Math.max(badgeDrawY, 74);
   /* the final boss's badge also follows her sideways drift */
@@ -5108,15 +5139,22 @@ function drawEnemy(e) {
      font size, so the cached per-unit width stays exact as the enemy grows */
   if (e._twLabel !== label) { e._twLabel = label; e._twUnit = ctx.measureText(label).width / fs; }
   var tw = e._twUnit * fs;
-  var bw = tw + 22, bh = fs + 14;
-  ctx.fillStyle = "rgba(5,8,22,0.86)";
-  rr(-bw / 2, -bh / 2, bw, bh, 10); ctx.fill();
-  ctx.strokeStyle = "hsl(" + e.hue + ",100%,68%)";
-  ctx.lineWidth = e.boss ? 2.6 : 1.8;
-  rr(-bw / 2, -bh / 2, bw, bh, 10); ctx.stroke();
-  ctx.fillStyle = "#ffffff";
+  var bw = tw + 24, bh = fs + 14;
+  /* drop shadow (offset plate, no shadowBlur) so the number lifts
+     off the glowing body instead of sinking into it */
+  ctx.fillStyle = "rgba(2,4,14,0.55)";
+  rr(-bw / 2, -bh / 2 + 3.5, bw, bh, 11); ctx.fill();
+  ctx.fillStyle = "rgba(5,8,22,0.90)";
+  rr(-bw / 2, -bh / 2, bw, bh, 11); ctx.fill();
+  ctx.strokeStyle = "hsl(" + e.hue + ",100%,72%)";
+  ctx.lineWidth = e.boss ? 3.2 : 2.4;
+  rr(-bw / 2, -bh / 2, bw, bh, 11); ctx.stroke();
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(label, 0, 2);
+  ctx.lineWidth = Math.max(3, fs * 0.16);
+  ctx.strokeStyle = "rgba(3,5,16,0.95)";
+  ctx.strokeText(label, 0, 1.5);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(label, 0, 1.5);
   if (e.mark > 0) {
     ctx.globalAlpha = clamp(e.mark, 0, 1);
     ctx.strokeStyle = "#ffffff";
@@ -5164,14 +5202,8 @@ function drawEnemy(e) {
     ctx.fillText("素 数", e.x, e.y + e.r + 17);
     ctx.restore();
   }
-  if (e.splitter) {
-    ctx.save();
-    ctx.font = "900 11px 'Noto Sans JP', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffc46b";
-    ctx.fillText("分裂", e.x, e.y + e.r + 16);
-    ctx.restore();
-  }
+  if (e.splitter) drawKindLabel(e, "分裂 割ると2体！", "#ff8c42", "#ffd9a8");
+  if (e.guard > 0) drawKindLabel(e, "ブロック 1発防ぐ！", "#4db8ff", "#d2f1ff");
 }
 function drawProjectile(p) {
   var gs = glowSprite(p.weapon.hue);
@@ -5292,6 +5324,31 @@ function drawCrash(c) {
     ctx.drawImage(spr, -half, -half, half * 2, half * 2);
   }
   ctx.restore();
+  /* the number badge rides above the body as it slams into the glass */
+  if (c.value != null) {
+    var cfs = clamp((c.boss ? 40 : 30) * zoom, 20, 64);
+    var clabel = String(c.value);
+    ctx.save();
+    ctx.globalAlpha = k > 0.65 ? 1 - (k - 0.65) / 0.35 : 1;
+    ctx.font = "900 " + cfs + "px Orbitron, sans-serif";
+    var ctw = ctx.measureText(clabel).width;
+    var cbw = ctw + 24, cbh = cfs + 14;
+    var cyy = c.y - c.r * zoom - cbh / 2 - 6;
+    ctx.fillStyle = "rgba(2,4,14,0.55)";
+    rr(c.x - cbw / 2, cyy - cbh / 2 + 3.5, cbw, cbh, 11); ctx.fill();
+    ctx.fillStyle = "rgba(5,8,22,0.90)";
+    rr(c.x - cbw / 2, cyy - cbh / 2, cbw, cbh, 11); ctx.fill();
+    ctx.strokeStyle = "hsl(" + c.hue + ",100%,72%)";
+    ctx.lineWidth = 2.6;
+    rr(c.x - cbw / 2, cyy - cbh / 2, cbw, cbh, 11); ctx.stroke();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = Math.max(3, cfs * 0.16);
+    ctx.strokeStyle = "rgba(3,5,16,0.95)";
+    ctx.strokeText(clabel, c.x, cyy + 1.5);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(clabel, c.x, cyy + 1.5);
+    ctx.restore();
+  }
   if (k < 0.5) {
     var fr = c.r * (2 + k * 5);
     ctx.globalAlpha = (0.5 - k) * 1.3;
