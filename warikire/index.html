@@ -3965,7 +3965,8 @@ Array.prototype.forEach.call(document.querySelectorAll(".muldigit[data-n]"), fun
     mulPressDigit(Number(b.getAttribute("data-n")));
   });
 });
-document.getElementById("mulBackBtn").addEventListener("click", function () {
+var mulBackBtnEl = document.getElementById("mulBackBtn");
+if (mulBackBtnEl) mulBackBtnEl.addEventListener("click", function () {
   initAudio();
   mulBack();
 });
