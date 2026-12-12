@@ -797,7 +797,13 @@ function noiseHit(o) {
 }
 
 /* ---- SFX ---- */
-function sfxShoot() { tone({ type: "square", f0: 920, f1: 340, dur: 0.09, gain: 0.07 }); tone({ type: "sine", f0: 1500, f1: 700, dur: 0.07, gain: 0.05 }); }
+function sfxShoot() {
+  /* Gentle launch (2026-12-12, user reported the old square-wave
+     shot distorted / sounded harsh): soft sine+triangle sweep,
+     lowpassed, slower attack, lower gain — no piercing highs. */
+  tone({ type: "sine", f0: 620, f1: 280, dur: 0.11, gain: 0.045, a: 0.02, fc: 1200 });
+  tone({ type: "triangle", f0: 380, f1: 190, dur: 0.12, gain: 0.035, a: 0.025, fc: 900 });
+}
 function sfxSelect() { tone({ type: "sine", f0: 660, f1: 990, dur: 0.06, gain: 0.06 }); }
 function sfxHit() {
   /* Successful division / −1: the number CRACKS. A short stack of
