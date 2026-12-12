@@ -685,7 +685,7 @@ function initAudio() {
      players now found the game too QUIET even at max volume — the
      staging above peaked around -18 dBFS, leaving most of the
      phone's amp unused. So the levels come back UP, carefully:
-     master 0.55 -> 0.78, music bus 0.16 -> 0.24, SFX bus
+     master 0.55 -> 0.78, music bus 0.16 -> 0.24 (2026-12-12: -> 0.40), SFX bus
      0.32 -> 0.42, and a gentle presence shelf joins the chain —
      a +3.5 dB peaking bell at 2 kHz (Q 0.9), the band a phone
      speaker reproduces best and the ear is most sensitive to, so
@@ -695,10 +695,10 @@ function initAudio() {
      gentle — threshold -14 dB, 24 dB soft knee, ratio 3, slow
      20 ms attack / 300 ms release. Worst-case staging with every
      voice at its envelope peak on the same instant (the same
-     deliberate over-estimate the BGM comment uses): music .073 +
-     loudest SFX coincidence .173 ≈ .25 at the output ≈ -12 dBFS;
+     deliberate over-estimate the BGM comment uses): music .122 +
+     loudest SFX coincidence .195 ≈ .32 at the output ≈ -10 dBFS;
      the presence bell can add at most ~+3.5 dB inside its band
-     only, so even the impossible pile-up stays under ~-9 dBFS —
+     only, so even the impossible pile-up stays under ~-6.5 dBFS —
      louder everywhere, still no clipping, and the limiter only
      ever leans a dB or two on a coincidence that cannot occur. */
   var hp = AC.createBiquadFilter();
@@ -712,7 +712,7 @@ function initAudio() {
   hp.connect(presence); presence.connect(comp); comp.connect(ceiling); ceiling.connect(AC.destination);
   masterGain = AC.createGain(); masterGain.gain.value = soundOn ? MASTER_LEVEL : 0;
   masterGain.connect(hp);
-  musicBus = AC.createGain(); musicBus.gain.value = 0.24; musicBus.connect(masterGain);
+  musicBus = AC.createGain(); musicBus.gain.value = 0.40; musicBus.connect(masterGain);   /* 2026-12-12: 0.24 -> 0.40 (+4.4 dB) at the user's request — worst-case total still ≈ -10 dBFS, see the BGM staging note */
   sfxBus = AC.createGain(); sfxBus.gain.value = 0.42; sfxBus.connect(masterGain);
   /* The two <audio> elements join the same master path (highpass,
      gentle limiter, master trim) instead of playing raw to the
@@ -800,9 +800,21 @@ function noiseHit(o) {
 function sfxShoot() { tone({ type: "square", f0: 920, f1: 340, dur: 0.09, gain: 0.07 }); tone({ type: "sine", f0: 1500, f1: 700, dur: 0.07, gain: 0.05 }); }
 function sfxSelect() { tone({ type: "sine", f0: 660, f1: 990, dur: 0.06, gain: 0.06 }); }
 function sfxHit() {
-  tone({ type: "triangle", f0: 340, f1: 130, dur: 0.12, gain: 0.18 });
-  noiseHit({ f0: 2600, f1: 500, dur: 0.08, gain: 0.10 });
-  tone({ type: "sine", f0: 1180, dur: 0.07, gain: 0.06 });
+  /* Successful division / −1: the number CRACKS. A short stack of
+     staggered highpassed noise snaps (the fracture spreading) plus
+     a resonant ping on top of the body thump, so every successful
+     hit sounds like something splitting apart (2026-12-12, at the
+     user's request). The snaps are staggered and decay fast, so
+     the peak stays close to the old hit's. */
+  if (!AC) return;
+  var t = AC.currentTime;
+  tone({ type: "triangle", f0: 340, f1: 130, dur: 0.12, gain: 0.18, at: t });
+  noiseHit({ f0: 2600, f1: 500, dur: 0.08, gain: 0.10, at: t });
+  noiseHit({ ftype: "highpass", f0: 3200, dur: 0.05, gain: 0.075, at: t });
+  noiseHit({ ftype: "highpass", f0: 4200, dur: 0.045, gain: 0.055, at: t + 0.018 });
+  noiseHit({ ftype: "bandpass", f0: 5600, q: 2.2, dur: 0.07, gain: 0.04, at: t + 0.04 });
+  tone({ type: "sine", f0: 1180, dur: 0.07, gain: 0.06, at: t });
+  tone({ type: "sine", f0: 3520, dur: 0.06, gain: 0.025, at: t + 0.03 });
 }
 function sfxDeflect() {
   tone({ type: "square", f0: 1240, dur: 0.07, gain: 0.07 });
@@ -815,10 +827,22 @@ function sfxExplode(big) {
      the crash below are the loudest SFX in the game, and at their old
      levels they — not the BGM — were what kept the master limiter
      engaged, so every explosion audibly squashed the beat under it.
-     The boom still reads through its noise sweep and duration. */
-  noiseHit({ f0: 5200, f1: 120, dur: big ? 0.75 : 0.42, gain: big ? 0.22 : 0.17 });
-  tone({ type: "sine", f0: big ? 170 : 150, f1: 32, dur: big ? 0.7 : 0.42, gain: big ? 0.16 : 0.13 });
-  tone({ type: "triangle", f0: 620, f1: 90, dur: 0.25, gain: 0.05 });
+     The boom still reads through its noise sweep and duration.
+     2026-12-12: a SHATTER layer joins the boom at the user's request
+     — staggered highpassed crack snaps and falling crystal tinkles,
+     so the enemy audibly breaks apart, not just explodes. The boom
+     noise eases a touch to keep the combined peak where it was. */
+  if (!AC) return;
+  var t = AC.currentTime;
+  noiseHit({ f0: 5200, f1: 120, dur: big ? 0.75 : 0.42, gain: big ? 0.20 : 0.155, at: t });
+  tone({ type: "sine", f0: big ? 170 : 150, f1: 32, dur: big ? 0.7 : 0.42, gain: big ? 0.16 : 0.13, at: t });
+  tone({ type: "triangle", f0: 620, f1: 90, dur: 0.25, gain: 0.05, at: t });
+  noiseHit({ ftype: "highpass", f0: 3400, dur: big ? 0.22 : 0.16, gain: big ? 0.085 : 0.07, at: t });
+  noiseHit({ ftype: "highpass", f0: 4600, dur: 0.1, gain: 0.055, at: t + 0.025 });
+  noiseHit({ ftype: "bandpass", f0: 6200, q: 1.8, dur: big ? 0.4 : 0.28, gain: 0.04, at: t + 0.05 });
+  var tink = big ? [4186, 5233, 3520, 6271, 4699] : [4186, 5233, 3520];
+  for (var i = 0; i < tink.length; i++)
+    tone({ type: "sine", f0: tink[i], dur: 0.09, gain: 0.022, at: t + 0.04 + i * 0.045 });
 }
 function sfxLeak() {
   tone({ type: "sawtooth", f0: 196, f1: 82, dur: 0.34, gain: 0.2 });
@@ -964,7 +988,7 @@ function sfxJingle(kind) {
    melody. The excitement is carried by density, register and
    the silence before each chorus — never by level.
    Gain staging (phone-speaker pass, 2026-12-10; loudness pass
-   later the same day): the music bus sits at 0.24, the SFX bus
+   later the same day; BGM lift 2026-12-12): the music bus sits at 0.40, the SFX bus
    at 0.42, the master at 0.78, and everything exits through the
    120 Hz master highpass, the +3.5 dB / 2 kHz presence bell and
    the gentle limiter described in initAudio. Worst-case peak,
@@ -974,17 +998,17 @@ function sfxJingle(kind) {
      music, loudest instant (the climax's last bar, where the
      pad, lead, kick + its new harmonic, clap, bass + its new
      harmonics, arp, chord answers and a tom all coincide):
-     .461 pre-bus x musicBus .24 x master .78 x ceiling .85
-     = .073 (-22.7 dBFS)
-     loudest SFX coincidence: a big explosion (.22 noise + .16
-     sine + .05 triangle = .43) starting on the same frame as
-     the heal arpeggio's first note (.14 + .05 = .19) = .62
-     pre-bus x sfxBus .42 x master .78 x ceiling .85 = .173
-     (-15.3 dBFS)
-     TOTAL worst case at the output: ≈ .25 ≈ -12 dBFS, and the
+     .461 pre-bus x musicBus .40 x master .78 x ceiling .85
+     = .122 (-18.2 dBFS)
+     loudest SFX coincidence: a big explosion (.20 noise + .16
+     sine + .05 triangle + .085 shatter = .495) starting on the
+     same frame as the heal arpeggio's first note (.14 + .05
+     = .19) = .685 pre-bus x sfxBus .42 x master .78 x ceiling
+     .85 = .195 (-14.2 dBFS)
+     TOTAL worst case at the output: ≈ .32 ≈ -10 dBFS, and the
      presence bell adds at most ~+3.5 dB inside the 1-4 kHz band
      alone, so even that impossible pile-up stays under
-     ~-9 dBFS — no clipping, and the limiter (threshold -14 dB,
+     ~-6.5 dBFS — no clipping, and the limiter (threshold -14 dB,
      wide soft knee) leans at most a dB or two, only in that
      coincidence, and not at all in real play. And below 120 Hz
      there is still almost nothing left to drive a phone speaker
@@ -1276,9 +1300,8 @@ var Music = {
      the 2026-12-10 phone-speaker pass (a 120 Hz highpass baked
      in — the sub-120 Hz band is down to ~2.6% of the track's
      power — and the peak trimmed to -6.4 dBFS), and the bus sits
-     at 0.62 (loudness pass 2026-12-10: 0.45 -> 0.62, matching the
-     master / bus lift in initAudio): the peak lands near
-     -14.6 dBFS after the master trim, the ceiling and the master
+     at 0.85 (2026-12-12 BGM lift: 0.62 -> 0.85): the peak lands
+     near -11.4 dBFS after the master trim, the ceiling and the master
      highpass — clearly louder, still no clipping, the limiter
      idle. Sound OFF silences it like everything else, because
      the bus routes through masterGain.
@@ -1315,7 +1338,7 @@ var TitleMusic = {
   el: null, elMode: false, elFade: null, armTimer: null,
   URL: window.__WARIKIRE_TITLE_MUSIC__,
   LOOP_END: 34.29,   /* just before the file's trailing silence */
-  EL_VOL: 0.62,      /* element level = bus 0.62 (loudness pass 2026-12-10: 0.45 -> 0.62); routed through the master chain it matches the buffer path exactly, and on the direct fallback path it plays at this volume alone */
+  EL_VOL: 0.85,      /* element level = bus 0.85 (2026-12-12: 0.62 -> 0.85 with the BGM lift; file peak -6.4 dBFS lands near -11.4 dBFS out); routed through the master chain it matches the buffer path exactly, and on the direct fallback path it plays at this volume alone */
   start: function () {
     var wasOn = this.on;
     this.on = true;
@@ -1325,7 +1348,7 @@ var TitleMusic = {
     /* slow fade-in (tau 0.6s): the fanfare swells in under the
        city instead of switching on */
     this.bus.gain.cancelScheduledValues(AC.currentTime);
-    this.bus.gain.setTargetAtTime(0.62, AC.currentTime, 0.6);
+    this.bus.gain.setTargetAtTime(0.85, AC.currentTime, 0.6);
     if (this.buffer) { this._play(); return; }
     this._load();
     /* Arm the element fallback: if the decode has not produced a
