@@ -3091,6 +3091,7 @@
     <button class="tab" role="tab" aria-selected="false" data-page="trophy">トロフィー</button>
     <button class="tab" role="tab" aria-selected="false" data-page="zenkeshi">ゼンケシ</button>
     <button class="tab" role="tab" aria-selected="false" data-page="s37">スリーセブン</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="warikire">わりきーれ！</button>
     <button class="tab" role="tab" aria-selected="false" data-page="lab">三角比ラボ</button>
     <button class="tab" role="tab" aria-selected="false" data-page="quiz">演習問題</button>
     <button class="tab" role="tab" aria-selected="false" data-page="review">復習<span class="review-badge zero" id="reviewBadge">0</span></button>
@@ -3189,6 +3190,18 @@
       <div class="kk-levels" role="group" aria-label="スリーセブンのモード選択">
         <button class="kk-level-btn" data-goto="s37" data-s37-mode="normal">通常<span class="sz">数字 1〜7</span><span class="go">挑戦 →</span></button>
         <button class="kk-level-btn" data-goto="s37" data-s37-mode="beginner">初級<span class="sz">数字 1・3・5 の3色</span><span class="go">挑戦 →</span></button>
+      </div>
+    </div>
+    <div class="kk-entry warikire-entry">
+      <div>
+        <div class="kk-ops" aria-hidden="true">÷2 ÷3 ÷5 ÷7 −1</div>
+        <h2>わりきーれ！<span style="font-size:12px;color:#fff;background:#e8590c;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:middle;">NEW</span></h2>
+        <p>素因数分解タワーディフェンス。迫ってくる敵の数字を、割り切れる砲台で撃ってちょうど「1」に削りきろう。全4ウェーブ、ラスボスは1440。中級・魔王級クリアは記録に残るぞ。</p>
+      </div>
+      <div class="kk-levels" role="group" aria-label="わりきーれ！の難易度">
+        <button class="kk-level-btn" data-goto="warikire">初級<span class="sz">ゆっくり・拠点HP 15</span><span class="go">挑戦 →</span></button>
+        <button class="kk-level-btn" data-goto="warikire">中級<span class="sz">バランス普通・記録あり</span><span class="go">挑戦 →</span></button>
+        <button class="kk-level-btn" data-goto="warikire">魔王級<span class="sz">速い・拠点HP 7・記録あり</span><span class="go">挑戦 →</span></button>
       </div>
     </div>
     <div class="hero">
@@ -5016,6 +5029,14 @@
         </div>
       </section>
     </div>
+  </section>
+  <section class="page" id="page-warikire">
+    <button class="puzzle-back" data-goto="home">← ホームに戻る</button>
+    <div class="warikire-frame-wrap">
+      <iframe id="warikireFrame" title="わりきーれ！" data-src="warikire/" loading="lazy"
+        allow="autoplay" style="width:100%;height:calc(100dvh - 215px);min-height:500px;border:0;border-radius:16px;background:#05060f;display:block;"></iframe>
+    </div>
+    <p style="font-size:13px;color:var(--ink-2);margin:10px 2px 0;">中級・魔王級をクリアすると記録が先生に送られます（1日1回まで）。音が出るので注意。</p>
   </section>
 </main>
 
@@ -17823,6 +17844,20 @@ document.querySelectorAll('[data-s37-mode]').forEach(function(b){
   }).observe(sec, { attributes: true, attributeFilter: ['class'] });
 })();
 
+})();
+</script>
+
+<script>
+/* わりきーれ！タブ：初回表示時にだけ iframe を読み込む（容量対策の別ファイル埋め込み） */
+(function(){
+  "use strict";
+  function loadWarikire(){
+    var f = document.getElementById("warikireFrame");
+    if(f && !f.src && f.dataset.src) f.src = f.dataset.src;
+  }
+  document.querySelectorAll('[data-page="warikire"],[data-goto="warikire"]').forEach(function(el){
+    el.addEventListener("click", loadWarikire);
+  });
 })();
 </script>
 </body>
