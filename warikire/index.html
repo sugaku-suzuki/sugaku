@@ -638,7 +638,7 @@
 var AC = null, masterGain = null, musicBus = null, sfxBus = null, noiseBuf = null;
 var MASTER_LEVEL = 0.78;   /* the one master trim — initAudio and the sound toggle both use it (loudness pass 2026-12-10: 0.55 -> 0.78, see initAudio) */
 var soundOn = true;
-var sfxVoices = 0, SFX_VOICE_CAP = 26;   /* live SFX voice budget — see tone() */
+var sfxVoices = 0, SFX_VOICE_CAP = 14;   /* soft-all pass 2026-12-12: 26 -> 14, fewer simultaneous peaks */   /* live SFX voice budget — see tone() */
 
 function initAudio() {
   if (AC) {
@@ -704,28 +704,28 @@ function initAudio() {
   var hp = AC.createBiquadFilter();
   hp.type = "highpass"; hp.frequency.value = 120; hp.Q.value = 0.707;
   var presence = AC.createBiquadFilter();
-  presence.type = "peaking"; presence.frequency.value = 2000; presence.Q.value = 0.9; presence.gain.value = 3.5;
+  presence.type = "peaking"; presence.frequency.value = 1800; presence.Q.value = 0.8; presence.gain.value = 1.2;   /* soft-all: was +3.5 dB at 2 kHz */
   var comp = AC.createDynamicsCompressor();
-  comp.threshold.value = -14; comp.knee.value = 24; comp.ratio.value = 3;
-  comp.attack.value = 0.02; comp.release.value = 0.3;
-  var ceiling = AC.createGain(); ceiling.gain.value = 0.85;
+  comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 6;
+  comp.attack.value = 0.003; comp.release.value = 0.22;   /* soft-all: faster, firmer peak limiter */
+  var ceiling = AC.createGain(); ceiling.gain.value = 0.78;   /* soft-all: lower ceiling for occasional coincidences */
   hp.connect(presence); presence.connect(comp); comp.connect(ceiling); ceiling.connect(AC.destination);
   masterGain = AC.createGain(); masterGain.gain.value = soundOn ? MASTER_LEVEL : 0;
   masterGain.connect(hp);
   musicBus = AC.createGain(); musicBus.gain.value = 0.40; musicBus.connect(masterGain);   /* 2026-12-12: 0.24 -> 0.40 (+4.4 dB) at the user's request — worst-case total still ≈ -10 dBFS, see the BGM staging note */
-  sfxBus = AC.createGain(); sfxBus.gain.value = 0.42; sfxBus.connect(masterGain);
+  sfxBus = AC.createGain(); sfxBus.gain.value = 0.36;   /* soft-all: 0.42 -> 0.36 */ sfxBus.connect(masterGain);
   /* The two <audio> elements join the same master path (highpass,
      gentle limiter, master trim) instead of playing raw to the
      destination. If a browser refuses the routing, the element
      keeps its direct output and its baked-in file processing (both
      MP3s were re-mastered with the sub-120 Hz band cut and their
      peaks trimmed) still protects the speaker. */
-  routeElement(document.getElementById("readyGoAudio"), 0.9);
+  routeElement(document.getElementById("readyGoAudio"), 0.78);
   routeElement(document.getElementById("titleAudio"), 1.0);
   var len = AC.sampleRate * 1.2;
   noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
   var d = noiseBuf.getChannelData(0);
-  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  var lp = 0; for (var i = 0; i < len; i++) { lp += 0.18 * ((Math.random() * 2 - 1) - lp); d[i] = lp * 2.4; }   /* soft-all: pinkish noise, far less piercing HF than white noise */
 }
 /* Route a media element through the master chain, once. An element
    can only ever feed ONE MediaElementSource, so the node is kept
@@ -758,16 +758,23 @@ function tone(o) {
      want their top harmonics softened. The filter disconnects
      itself onended like the rest of the voice. */
   var flt = null;
-  if (o.fc) {
+  var oscType = o.type || "sine";
+  /* Soft-all guard: no square/sawtooth anywhere — they were the
+     remaining harsh voices (deflect/leak/alarm). Map them to
+     triangle/sine and lowpass the result. */
+  if (oscType === "square") oscType = "triangle";
+  if (oscType === "sawtooth") oscType = "sine";
+  var fc = o.fc || ((o.type === "square" || o.type === "sawtooth") ? 1600 : 0);
+  if (fc) {
     flt = AC.createBiquadFilter(); flt.type = "lowpass";
-    flt.frequency.value = o.fc; flt.Q.value = o.fq || 0.7;
+    flt.frequency.value = fc; flt.Q.value = o.fq || 0.7;
   }
-  osc.type = o.type || "sine";
+  osc.type = oscType;
   osc.frequency.setValueAtTime(o.f0, t);
   if (o.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f1), t + (o.dur || 0.15));
   var peak = o.gain || 0.15;
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(peak, t + (o.a || 0.008));
+  g.gain.exponentialRampToValueAtTime(peak, t + Math.max(o.a || 0.016, 0.012));   /* soft-all: no near-instant attacks */
   g.gain.exponentialRampToValueAtTime(0.0001, t + (o.dur || 0.15));
   if (flt) { osc.connect(flt); flt.connect(g); } else { osc.connect(g); }
   g.connect(o.bus || sfxBus);
@@ -789,7 +796,7 @@ function noiseHit(o) {
   f.Q.value = o.q || 0.8;
   var g = AC.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(o.gain || 0.2, t + (o.a || 0.005));
+  g.gain.exponentialRampToValueAtTime(o.gain || 0.2, t + Math.max(o.a || 0.014, 0.01));   /* soft-all */
   g.gain.exponentialRampToValueAtTime(0.0001, t + (o.dur || 0.2));
   src.connect(f); f.connect(g); g.connect(o.bus || sfxBus);
   src.start(t); src.stop(t + (o.dur || 0.2) + 0.05);
@@ -815,18 +822,18 @@ function sfxHit() {
   if (!AC) return;
   var t = AC.currentTime;
   tone({ type: "triangle", f0: 340, f1: 130, dur: 0.12, gain: 0.18, at: t });
-  noiseHit({ f0: 2600, f1: 500, dur: 0.08, gain: 0.10, at: t });
-  noiseHit({ ftype: "highpass", f0: 3200, dur: 0.05, gain: 0.075, at: t });
-  noiseHit({ ftype: "highpass", f0: 4200, dur: 0.045, gain: 0.055, at: t + 0.018 });
-  noiseHit({ ftype: "bandpass", f0: 5600, q: 2.2, dur: 0.07, gain: 0.04, at: t + 0.04 });
+  noiseHit({ f0: 1900, f1: 500, dur: 0.08, gain: 0.075, at: t });
+  noiseHit({ ftype: "bandpass", f0: 2600, q: 0.9, dur: 0.05, gain: 0.045, at: t });
+  noiseHit({ ftype: "bandpass", f0: 3200, q: 0.9, dur: 0.045, gain: 0.032, at: t + 0.018 });
+  noiseHit({ ftype: "bandpass", f0: 4200, q: 1.4, dur: 0.07, gain: 0.024, at: t + 0.04 });
   tone({ type: "sine", f0: 1180, dur: 0.07, gain: 0.06, at: t });
-  tone({ type: "sine", f0: 3520, dur: 0.06, gain: 0.025, at: t + 0.03 });
+  tone({ type: "sine", f0: 3520, dur: 0.06, gain: 0.014, a: 0.02, at: t + 0.03 });
 }
 function sfxDeflect() {
-  tone({ type: "square", f0: 1240, dur: 0.07, gain: 0.07 });
-  tone({ type: "square", f0: 1870, dur: 0.09, gain: 0.06, at: AC ? AC.currentTime + 0.015 : 0 });
-  noiseHit({ ftype: "bandpass", f0: 3400, q: 6, dur: 0.12, gain: 0.14 });
-  tone({ type: "sawtooth", f0: 220, f1: 110, dur: 0.16, gain: 0.08 });
+  tone({ type: "triangle", f0: 1040, dur: 0.07, gain: 0.045, a: 0.018, fc: 1800 });
+  tone({ type: "sine", f0: 1560, dur: 0.09, gain: 0.035, a: 0.02, fc: 2200, at: AC ? AC.currentTime + 0.015 : 0 });
+  noiseHit({ ftype: "bandpass", f0: 2600, q: 1.6, dur: 0.12, gain: 0.07 });
+  tone({ type: "triangle", f0: 220, f1: 110, dur: 0.16, gain: 0.055, a: 0.02, fc: 900 });
 }
 function sfxExplode(big) {
   /* Peaks trimmed in the 2026-12-10 headroom pass: the explosion and
@@ -840,19 +847,19 @@ function sfxExplode(big) {
      noise eases a touch to keep the combined peak where it was. */
   if (!AC) return;
   var t = AC.currentTime;
-  noiseHit({ f0: 5200, f1: 120, dur: big ? 0.75 : 0.42, gain: big ? 0.20 : 0.155, at: t });
+  noiseHit({ f0: 3400, f1: 120, dur: big ? 0.75 : 0.42, gain: big ? 0.16 : 0.125, at: t });
   tone({ type: "sine", f0: big ? 170 : 150, f1: 32, dur: big ? 0.7 : 0.42, gain: big ? 0.16 : 0.13, at: t });
   tone({ type: "triangle", f0: 620, f1: 90, dur: 0.25, gain: 0.05, at: t });
-  noiseHit({ ftype: "highpass", f0: 3400, dur: big ? 0.22 : 0.16, gain: big ? 0.085 : 0.07, at: t });
-  noiseHit({ ftype: "highpass", f0: 4600, dur: 0.1, gain: 0.055, at: t + 0.025 });
-  noiseHit({ ftype: "bandpass", f0: 6200, q: 1.8, dur: big ? 0.4 : 0.28, gain: 0.04, at: t + 0.05 });
+  noiseHit({ ftype: "bandpass", f0: 2700, q: 0.9, dur: big ? 0.22 : 0.16, gain: big ? 0.05 : 0.042, at: t });
+  noiseHit({ ftype: "bandpass", f0: 3400, q: 0.9, dur: 0.1, gain: 0.032, at: t + 0.025 });
+  noiseHit({ ftype: "bandpass", f0: 4400, q: 1.2, dur: big ? 0.4 : 0.28, gain: 0.024, at: t + 0.05 });
   var tink = big ? [4186, 5233, 3520, 6271, 4699] : [4186, 5233, 3520];
   for (var i = 0; i < tink.length; i++)
-    tone({ type: "sine", f0: tink[i], dur: 0.09, gain: 0.022, at: t + 0.04 + i * 0.045 });
+    tone({ type: "sine", f0: tink[i], dur: 0.09, gain: 0.012, a: 0.025, at: t + 0.04 + i * 0.045 });
 }
 function sfxLeak() {
-  tone({ type: "sawtooth", f0: 196, f1: 82, dur: 0.34, gain: 0.2 });
-  noiseHit({ f0: 900, f1: 200, dur: 0.3, gain: 0.16 });
+  tone({ type: "triangle", f0: 196, f1: 82, dur: 0.34, gain: 0.13, a: 0.025, fc: 800 });
+  noiseHit({ f0: 700, f1: 200, dur: 0.3, gain: 0.10 });
 }
 function sfxCrash() {
   /* Enemy slams into the screen itself: a deep body thud, a glass
@@ -863,11 +870,11 @@ function sfxCrash() {
   var t = AC.currentTime;
   tone({ type: "sine", f0: 150, f1: 38, dur: 0.42, gain: 0.18, at: t });
   noiseHit({ f0: 1400, f1: 300, dur: 0.3, gain: 0.09, at: t });
-  noiseHit({ ftype: "highpass", f0: 3600, dur: 0.16, gain: 0.10, at: t });
-  noiseHit({ ftype: "bandpass", f0: 5400, q: 1.6, dur: 0.34, gain: 0.05, at: t + 0.03 });
+  noiseHit({ ftype: "bandpass", f0: 2800, q: 0.9, dur: 0.16, gain: 0.055, at: t });
+  noiseHit({ ftype: "bandpass", f0: 4000, q: 1.1, dur: 0.34, gain: 0.03, at: t + 0.03 });
   var tink = [4186, 5233, 3520, 6271];
   for (var i = 0; i < tink.length; i++)
-    tone({ type: "sine", f0: tink[i], dur: 0.1, gain: 0.03, at: t + 0.05 + i * 0.05 });
+    tone({ type: "sine", f0: tink[i], dur: 0.1, gain: 0.016, a: 0.025, at: t + 0.05 + i * 0.05 });
 }
 function sfxHeal() {
   /* Base HP restored (medic shot down): a bright rising arpeggio that
@@ -893,10 +900,10 @@ function sfxBossAlarm() {
   if (!AC) return;
   var t = AC.currentTime;
   for (var i = 0; i < 3; i++) {
-    tone({ type: "sawtooth", f0: mtof(45), dur: 0.16, gain: 0.13, at: t + i * 0.34 });
-    tone({ type: "sawtooth", f0: mtof(52), dur: 0.16, gain: 0.13, at: t + i * 0.34 + 0.17 });
+    tone({ type: "triangle", f0: mtof(45), dur: 0.16, gain: 0.09, a: 0.03, fc: 900, at: t + i * 0.34 });
+    tone({ type: "triangle", f0: mtof(52), dur: 0.16, gain: 0.09, a: 0.03, fc: 900, at: t + i * 0.34 + 0.17 });
   }
-  tone({ type: "sine", f0: 92, f1: 38, dur: 1.0, gain: 0.26, at: t });
+  tone({ type: "sine", f0: 92, f1: 42, dur: 1.0, gain: 0.17, a: 0.04, at: t });
 }
 function sfxFanfare() {
   /* Final-boss descent fanfare: a bright, congratulatory brass-style
@@ -1129,7 +1136,7 @@ var Music = {
     /* ---- clap on beats 2 & 4: a single soft noise puff (the old
        full-density double burst is gone) ---- */
     if ((st === 4 || st === 12) && !build) {
-      noiseHit({ ftype: "bandpass", f0: 1800, q: 1.1, dur: 0.09, gain: 0.028, bus: musicBus, at: t });
+      noiseHit({ ftype: "bandpass", f0: 1500, q: 0.9, dur: 0.09, gain: 0.02, bus: musicBus, at: t });
     }
     /* ---- hats -> GENTLE SHAKER (tick fix, 2026-12-10; gentler
        pass later the same day): the old hat voice — 25 ms bursts
@@ -1154,16 +1161,16 @@ var Music = {
        ones, so the groove, tempo, melody and form are unchanged —
        only the tick leaves the top end. ---- */
     if (full) {
-      if (st % 4 === 0) noiseHit({ ftype: "bandpass", f0: 3400, q: 0.7, dur: 0.10, a: 0.035, gain: 0.005, bus: musicBus, at: t });
-      if (st % 4 === 2) noiseHit({ ftype: "bandpass", f0: 3900, q: 0.7, dur: climax ? 0.26 : 0.20, a: 0.04, gain: 0.007, bus: musicBus, at: t });
+      if (st % 4 === 0) noiseHit({ ftype: "bandpass", f0: 2800, q: 0.7, dur: 0.10, a: 0.04, gain: 0.0035, bus: musicBus, at: t });
+      if (st % 4 === 2) noiseHit({ ftype: "bandpass", f0: 3000, q: 0.7, dur: climax ? 0.26 : 0.20, a: 0.045, gain: 0.005, bus: musicBus, at: t });
     } else if (build) {
       /* the shaker stops at st 12: the last 16ths of the build are
          the pre-drop gap (see the roll cutoff below). Build-up 2
          keeps it out from st 12 on — its gap is twice as long. */
-      if (st >= 8 && st < 12) { if (st % 2 === 0) noiseHit({ ftype: "bandpass", f0: 3400, q: 0.7, dur: 0.09, a: 0.03, gain: 0.004, bus: musicBus, at: t }); }
-      else if (st % 4 === 2 && !(form === 12 && st >= 12)) noiseHit({ ftype: "bandpass", f0: 3600, q: 0.7, dur: 0.09, a: 0.03, gain: 0.005, bus: musicBus, at: t });
+      if (st >= 8 && st < 12) { if (st % 2 === 0) noiseHit({ ftype: "bandpass", f0: 2800, q: 0.7, dur: 0.09, a: 0.04, gain: 0.003, bus: musicBus, at: t }); }
+      else if (st % 4 === 2 && !(form === 12 && st >= 12)) noiseHit({ ftype: "bandpass", f0: 2900, q: 0.7, dur: 0.09, a: 0.03, gain: 0.005, bus: musicBus, at: t });
     } else if (st % 4 === 2) {
-      noiseHit({ ftype: "bandpass", f0: 3600, q: 0.7, dur: st === 14 ? 0.18 : 0.09, a: 0.03, gain: 0.005, bus: musicBus, at: t });
+      noiseHit({ ftype: "bandpass", f0: 2900, q: 0.7, dur: st === 14 ? 0.18 : 0.09, a: 0.03, gain: 0.005, bus: musicBus, at: t });
     }
     /* ---- BASS: a sine bouncing root <-> octave on 8ths, in every
        section — the bounce keeps the groove moving, and with no
@@ -1229,7 +1236,7 @@ var Music = {
            the gentle-shaker pass: the wash now opens at 4.2 kHz
            with a slow 30 ms swell instead of snapping in at 6 kHz,
            so the chorus lift never reads as a tick either */
-        if (form === 5 || climax) noiseHit({ ftype: "highpass", f0: 4200, dur: 0.5, a: 0.03, gain: 0.012, bus: musicBus, at: t });
+        if (form === 5 || climax) noiseHit({ ftype: "bandpass", f0: 3200, q: 0.7, dur: 0.5, a: 0.05, gain: 0.007, bus: musicBus, at: t });
       }
       if (st === 7 || st === 10) { for (i = 0; i < ch.length; i++) this.softStab(ch[i] + 12, t, 0.11, 0.005); }
       /* chorus only: two more chord-tone answers on beats 2 and 3,
@@ -1260,7 +1267,7 @@ var Music = {
         var rUp = form === 12 ? 2 : 0;
         tone({ type: "sine", f0: mtof(57 + rUp), f1: mtof(93 + rUp), dur: barDur, gain: 0.014, a: 0.02, bus: musicBus, at: t });
         tone({ type: "sine", f0: mtof(69 + rUp), f1: mtof(105 + rUp), dur: barDur, gain: 0.008, a: 0.02, bus: musicBus, at: t });
-        noiseHit({ ftype: "highpass", f0: 500, f1: 9500, dur: barDur, gain: 0.010, bus: musicBus, at: t });
+        noiseHit({ ftype: "bandpass", f0: 600, f1: 4200, q: 0.7, dur: barDur, a: 0.08, gain: 0.006, bus: musicBus, at: t });
       }
       /* the roll stops before the pre-drop gap — build 1: the final
          two 16ths; build 2: the final FOUR, after its tom fill
@@ -1344,7 +1351,7 @@ var TitleMusic = {
   el: null, elMode: false, elFade: null, armTimer: null,
   URL: window.__WARIKIRE_TITLE_MUSIC__,
   LOOP_END: 34.29,   /* just before the file's trailing silence */
-  EL_VOL: 0.85,      /* element level = bus 0.85 (2026-12-12: 0.62 -> 0.85 with the BGM lift; file peak -6.4 dBFS lands near -11.4 dBFS out); routed through the master chain it matches the buffer path exactly, and on the direct fallback path it plays at this volume alone */
+  EL_VOL: 0.78,      /* element level = bus 0.85 (2026-12-12: 0.62 -> 0.85 with the BGM lift; file peak -6.4 dBFS lands near -11.4 dBFS out); routed through the master chain it matches the buffer path exactly, and on the direct fallback path it plays at this volume alone */
   start: function () {
     var wasOn = this.on;
     this.on = true;
@@ -1354,7 +1361,7 @@ var TitleMusic = {
     /* slow fade-in (tau 0.6s): the fanfare swells in under the
        city instead of switching on */
     this.bus.gain.cancelScheduledValues(AC.currentTime);
-    this.bus.gain.setTargetAtTime(0.85, AC.currentTime, 0.6);
+    this.bus.gain.setTargetAtTime(0.78, AC.currentTime, 0.6);
     if (this.buffer) { this._play(); return; }
     this._load();
     /* Arm the element fallback: if the decode has not produced a
