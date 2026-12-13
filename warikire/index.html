@@ -4126,7 +4126,7 @@ document.addEventListener("pointerdown", function () {
    Both grow as the enemy approaches, so front enemies are easy to tap.
    Among candidates, the enemy whose area the tap sits deepest inside wins;
    near-ties go to the front-most enemy (closest to the base). */
-var TAP_PAD = 16;
+var TAP_PAD = 24;
 function badgeCY(e) {
   /* The number badge floats ABOVE the enemy (2026-12-12 revision):
      the satellite-like orb body itself is left untouched, and the
@@ -4165,7 +4165,7 @@ function pickEnemy(px, py) {
     var poseP = (e.finalBoss && bossArtReady()) ? angelPose(e) : null;
     var bxP = e.x + (poseP ? poseP.drift : 0);
     var bdx = (px - bxP) / (bw / 2), bdy = (py - badgeCY(e)) / (bh / 2);
-    var badgeScore = Math.sqrt(bdx * bdx + bdy * bdy);
+    var badgeScore = Math.max(Math.abs(bdx), Math.abs(bdy)); /* rectangular: badge corners and digit ends tap too */
     /* the angel's tappable body is her floating figure, centred well
        above the orb anchor and wider than e.r */
     var cyB = e.finalBoss ? e.y + angelCY(e) + (poseP ? poseP.bob : 0) : e.y;
